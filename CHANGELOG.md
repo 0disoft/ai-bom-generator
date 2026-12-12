@@ -1,5 +1,152 @@
 # Changelog
 
+## v1.9.0
+
+First public 1.x release. The development milestones below are included in this release.
+
+- Preserve output consistency on interrupted publication and surface rollback errors.
+- Improve strict redaction, multiline requirements parsing and deep path matching.
+- Reuse checked schemas across model exports and bound redaction caches.
+
+- Recollect local evidence and distinguish identity from semantic agreement.
+- Create unsigned in-toto statements and verify their bundle binding.
+- Check public schemas against the wheel and exercise v1.8 bundle compatibility.
+
+### v1.8.0 development milestone
+
+- Generate standalone HTML, Markdown and JUnit reports from verified bundles.
+- Show model impact and policy decisions in Action summaries and expose an
+  optional local report via `report-path`.
+- Compare selected evidence fields with actual exports using `inspect --mapping`.
+
+### v1.7.0 development milestone
+
+- Trace added, changed and removed evidence to affected models with
+  `diff --detailed --impact` or the same options on `review`.
+- Add policy v2 with bounded graph paths, all/any/none quantifiers,
+  per-rule unknown handling and baseline comparisons.
+- Explain policy results with source locations and guidance. Include
+  affected model counts and policy findings in bundle Action summaries.
+
+### v1.6.0 development milestone
+
+- Namespace independent inputs with `compose --source ID=DIR`. Keep
+  positional composition and the v3 manifest compatible.
+- Add local TOML plans with optional evidence pins, explicit component
+  sharing, source replacements and qualified cross-input links.
+- Preview without writes, compare against a baseline and optionally save
+  a provenance report mapping source IDs to combined graph IDs.
+
+### v1.5.0 development milestone
+
+- Add `review` for combined release gates and use it in bundle-mode Actions.
+- Share read-only graph indexes and comparison records across analysis commands.
+- Reuse component fingerprints across subjects and version each export projection.
+  Earlier cache entries rebuild automatically. Artifact hashing still runs.
+
+### v1.4.0 development milestone
+
+- Add opt-in config 2.1 for per-model config JSON, model cards and
+  Safetensors indexes. Existing v1 and v2 input semantics remain unchanged.
+- Record index SHA-256 and per-owner shard counts. Distinguish missing,
+  unselected and multiply assigned shards without exposing tensor names.
+- Explain field coverage, conflicts, sources and remediation with
+  `coverage BUNDLE --by-subject` on verified collected bundles.
+
+### v1.3.0 development milestone
+
+- Generate v2 starters directly with optional model IDs or multi-model
+  discovery. Preserve the default v1 starter.
+- Add opt-in explained preflight with model totals, unlinked references and
+  overlapping includes. Default check reports retain their schema versions.
+- Resolve artifact ownership once for model headers, observations and exports.
+  Share field aliases and conflict comparisons. Reordered architecture and
+  base-model lists and unknown values no longer create spurious conflicts.
+  Conflicting typed declarations can now trigger the metadata warning policy.
+
+### v1.2.0 development milestone
+
+- Reuse per-model exports with an opt-in local cache after fresh artifact
+  hashing. Refresh or discard the cache independently of release bundles.
+- Compose verified collected bundles with explicit cross-bundle relationships,
+  consistent export identities and preserved warning decisions.
+- Retain manifest v3, config v2, existing analysis and default generation behavior.
+
+### v1.1.0 development milestone
+
+- Follow recorded relationships with `lineage` and `impact` on collected v1 bundles.
+- Explain moves, changed content, package updates, source changes, relationship
+  changes, missing evidence and new conflicts with `diff --detailed`.
+- Evaluate TOML evidence rules locally and in the composite Action. Keep the
+  generation decision and the evidence decision separate.
+
+### v1.0.0 development milestone
+
+- Introduce Config v2 for model subjects, artifact groups, relationships,
+  coverage profiles and typed evidence. V2 generation requires `--bundle`.
+- Publish portable manifest v3 sets with scoped BOM identifiers, a crosswalk,
+  stable evidence hashes and separate policy and coverage decisions.
+- Verify moved bundles, compare collected evidence and import legacy output
+  sets without inferring missing types or model relationships.
+- Default the composite Action to verified bundle outputs. Explicit legacy
+  paths continue to use the previous single-format interface.
+
+### v0.14.0 development milestone
+
+- Verify v1 and v2 output sets offline with optional model artifact rehashing.
+- Compare generated CycloneDX, SPDX preview or SPDX 3.0.1 BOMs in the same
+  format. Distinguish upgrades, additions, removals and lost model evidence.
+- Add opt-in local Action baselines, change policies and Step Summary counts.
+- Declare the existing referencing library directly for offline schema resolution.
+
+### v0.13.0 development milestone
+
+- Enable independent, opt-in local inspection of selected SafeTensors and GGUF
+  headers, root config.json and leading model card YAML in check and generate.
+- Preserve declared, parsed and observed claims across all three exporters.
+  Warn on disagreements, invalid sources and inspection limits.
+- Keep default reads unchanged. Existing artifact hashes and model fields
+  remain available when optional metadata cannot be collected.
+
+### v0.12.0 development milestone
+
+- Add optional ordered artifact hashing with `generate --hash-workers 1..4`.
+- Bound dependency collection across files. The first file beyond a run
+  limit and all later files keep their references but contribute no packages.
+  Use `--fail-on DEPENDENCY_RUN_LIMIT_EXCEEDED` to reject incomplete results.
+- Stream staged JSON and calculate manifest digests in one pass. Speed up
+  recursive filename globs and CycloneDX array uniqueness checks.
+- Add PR workload checks and weekly large workload measurements.
+
+### v0.11.0 development milestone
+
+- Generate two or three BOM formats from one collection with repeated
+  `--format` and `--output-dir`. Directory runs commit summary and manifest v2.
+  Single-format and Action runs retain v1.
+- Map compatible SPDX directly from normalized evidence. Parsed packages now
+  use `hasEvidence` instead of an inferred `dependsOn`. Document identifiers
+  change with the new mapping. The partial preview contract is unchanged.
+- Promote declared model fields, explicit PyPI package URLs and distribution
+  hashes with matching URLs to standard fields where supported.
+
+### v0.10.0 development milestone
+
+- Add `ai-bom init` for starter TOML and `ai-bom check` for read-only
+  preflight with artifact byte estimates, reference counts and grouped warnings.
+- Add repeatable `--fail-on CODE` to check and generate. Keep all warnings in
+  output when selected codes trigger exit 10.
+- Expand command help and shell completion for the new commands and policies.
+
+### v0.9.0 development milestone
+
+- Validate every Action destination before cleanup. Reject overlapping paths,
+  model-tree outputs and final symlinks before touching previous results.
+- Apply the same checks to CLI failure reports, including missing arguments.
+- Separate model, Git, dependency and reference collectors. Share format
+  selection and metadata checks between config and CLI generation, with
+  shell completion derived from the same registry.
+- Refresh locked dependencies, build tools and pinned CI actions.
+
 ## v0.8.2
 
 - Update the CI and Action uv toolchain to 0.12.15 and release-tooling CI to Bun 1.4.2.

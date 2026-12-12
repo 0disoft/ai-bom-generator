@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools==84.0.0"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-bom-generator"
-version = "0.8.2"
+version = "1.9.0"
 description = "Local AI/ML bill-of-materials generator"
 readme = "README.md"
 requires-python = ">=3.12,<3.15"
@@ -37,6 +37,7 @@ classifiers = [
 ]
 dependencies = [
   "jsonschema>=4.25,<5",
+  "referencing>=0.35,<1",
   "packaging>=24,<27",
   "pyyaml>=6.0.3,<7"
 ]
@@ -57,6 +58,8 @@ where = ["src"]
 [tool.setuptools.package-data]
 ai_bom_generator = [
   "config/schema/*.json",
+  "bundle/schema/*.json",
+  "review/schema/*.json",
   "exporters/cyclonedx_json/schema/*.json",
   "exporters/cyclonedx_json/schema/LICENSE",
   "exporters/spdx_ai/schema/*.json"
