@@ -42,6 +42,31 @@ class JsonWriterTests(unittest.TestCase):
             self.assertFalse(first_manifest.exists())
             self.assertFalse(second_manifest.exists())
 
+    def test_interrupt_after_rename_restores_set_before_propagating(self) -> None:
+        for phase in ("backup", "publish", "new-file", "manifest"):
+            with self.subTest(phase=phase), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                bom, extra, manifest = (root / name for name in ("bom", "extra", "manifest"))
+                write_json_output_set([("bom", bom, 1)], manifest)
+                previous = {path: path.read_bytes() for path in (bom, manifest)}
+                replace = json_writer.os.replace
+                interrupted = False
+
+                def interrupt(src: Path, dst: Path) -> None:
+                    nonlocal interrupted
+                    replace(src, dst)
+                    targets = {"publish": bom, "new-file": extra, "manifest": manifest}
+                    if not interrupted and (src == bom if phase == "backup" else dst == targets[phase]):
+                        interrupted = True
+                        raise KeyboardInterrupt
+
+                with patch.object(json_writer.os, "replace", side_effect=interrupt):
+                    with self.assertRaises(KeyboardInterrupt):
+                        write_json_output_set([("bom", bom, 2), ("summary", extra, 2)], manifest)
+                self.assertFalse(extra.exists())
+                self.assertEqual(previous, {path: path.read_bytes() for path in previous})
+                self.assertEqual(list(root.glob(".*.tmp")), [])
+
     def test_failed_restore_retains_backup_and_withholds_manifest(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
