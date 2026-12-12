@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 import tomllib
 
 from packaging.utils import InvalidName, canonicalize_name
@@ -74,13 +75,8 @@ def parse_uv_lock(
         if normalized_version:
             requirement = f"{canonical_name}=={normalized_version}"
         package_source = _uv_source(item.get("source"), location, redactor, issues)
-        package_source = DependencySourceEvidence(
-            source_type=package_source.source_type,
-            locator=package_source.locator,
-            channel=package_source.channel,
-            index=package_source.index,
-            platform=package_source.platform,
-            revision=package_source.revision,
+        package_source = replace(
+            package_source,
             artifact_hashes=_uv_artifact_hashes(item, location, redactor, issues, limits),
         )
         packages.append(

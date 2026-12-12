@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 import tomllib
 
 from packaging.utils import InvalidName, canonicalize_name
@@ -75,13 +76,8 @@ def parse_poetry_lock(
         marker = _package_marker(item.get("markers"), location, redactor, issues)
         normalized_version = version.strip()
         source = _package_source(item.get("source"), location, redactor, issues)
-        source = DependencySourceEvidence(
-            source_type=source.source_type,
-            locator=source.locator,
-            channel=source.channel,
-            index=source.index,
-            platform=source.platform,
-            revision=source.revision,
+        source = replace(
+            source,
             artifact_hashes=_artifact_hashes(
                 item.get("files"),
                 location,

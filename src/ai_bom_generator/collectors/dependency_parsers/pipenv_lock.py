@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 import json
 from urllib.parse import urlsplit
 
@@ -189,13 +190,8 @@ def _parse_package(
     extras = _extras(entry.get("extras"), location, redactor, issues)
     version, requirement = _version_requirement(name, extras, entry.get("version"), location, issues)
     source = _package_source(entry, location, sources, redactor, issues)
-    source = DependencySourceEvidence(
-        source_type=source.source_type,
-        locator=source.locator,
-        channel=source.channel,
-        index=source.index,
-        platform=source.platform,
-        revision=source.revision,
+    source = replace(
+        source,
         artifact_hashes=_artifact_hashes(entry.get("hashes"), location, redactor, issues, limits),
     )
     marker = _package_marker(entry, location, redactor, issues)
