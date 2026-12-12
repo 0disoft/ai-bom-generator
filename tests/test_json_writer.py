@@ -96,6 +96,35 @@ class JsonWriterTests(unittest.TestCase):
                 self.assertEqual(backup.read_bytes(), expected)
                 self.assertIn(str(backup), str(caught.exception))
 
+    def test_interrupt_after_manifest_rename_with_failed_data_restore(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            bom, warnings, manifest = (root / name for name in ("bom", "warnings", "manifest"))
+            write_json_output_set([("bom", bom, 1), ("warning_report", warnings, 1)], manifest)
+            old = {path: path.read_bytes() for path in (bom, manifest)}
+            replace = json_writer.os.replace
+            interrupted = False
+
+            def interrupt_then_fail(src: Path, dst: Path) -> None:
+                nonlocal interrupted
+                if interrupted and dst == bom:
+                    self.assertFalse(manifest.exists())
+                    raise OSError("restore blocked")
+                replace(src, dst)
+                if dst == manifest:
+                    interrupted = True
+                    raise KeyboardInterrupt
+
+            with patch.object(json_writer.os, "replace", side_effect=interrupt_then_fail):
+                with self.assertRaises(KeyboardInterrupt) as caught:
+                    write_json_output_set([("bom", bom, 2), ("warning_report", warnings, 2)], manifest)
+            self.assertFalse(manifest.exists())
+            self.assertEqual(json.loads(warnings.read_bytes()), 1)
+            for path, content in old.items():
+                backup, = root.glob(f".{path.name}.*.tmp")
+                self.assertEqual(backup.read_bytes(), content)
+                self.assertIn(str(backup), " ".join(caught.exception.__notes__))
+
     def test_replace_failure_restores_previous_committed_set(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             work = Path(temp)

@@ -94,8 +94,20 @@ def _commit_staged_output_set(staged: list[tuple[str, Path, Path]]) -> None:
             os.replace(temp_path, path)
     except BaseException as failure:
         errors = []
+        _, marker_temp, marker = staged[-1]
+        if publishing and not marker_temp.exists():
+            # The final rename took effect. Never roll data back under a live commit marker.
+            try:
+                marker.unlink(missing_ok=True)
+            except OSError as exc:
+                retained = ", ".join(str(backup) for backup, _ in backups)
+                detail = f"Rollback stopped: cannot withdraw {marker}: {exc}. Backups: {retained}"
+                if isinstance(failure, Exception):
+                    raise OSError(f"{failure}. {detail}") from failure
+                failure.add_note(detail)
+                raise failure from exc
         original_paths = {path for _, path in backups}
-        for _, temp_path, path in staged:
+        for _, temp_path, path in staged[:-1]:
             if not publishing or path in original_paths or temp_path.exists():
                 continue  # Existing destinations are restored from backups below.
             try:
