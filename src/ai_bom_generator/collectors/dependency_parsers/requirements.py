@@ -130,13 +130,13 @@ def _logical_requirement_lines(text: str) -> list[tuple[int, str]]:
         if not parts:
             start_line = line_number
         if stripped.endswith("\\"):
-            parts.append(stripped[:-1].rstrip())
+            parts.append(raw_line.rstrip()[:-1])
             continue
-        parts.append(stripped)
-        logical.append((start_line, " ".join(part for part in parts if part)))
+        parts.append(raw_line)
+        logical.append((start_line, "".join(parts).strip()))
         parts = []
     if parts:
-        logical.append((start_line, " ".join(part for part in parts if part)))
+        logical.append((start_line, "".join(parts).strip()))
     return logical
 
 
