@@ -43,13 +43,14 @@ The workflow intentionally does not upload artifacts, write pull request
 comments, attach releases, publish packages, or request secrets. Release
 publishing is isolated in `.github/workflows/publish-pypi.yml`.
 
-`.github/workflows/clarissimi.yml` is the single deliberate moving-Action
-exception. It follows the maintainer-promoted `0disoft/clarissimi@v0` channel
-so contributor-recognition fixes arrive without a repository edit. The
-pre-merge decision job is read-only and advisory by default. Merged pull
-requests create only a review draft; an approved draft is promoted through a
-second proposal pull request. Its proposal jobs persist checkout credentials
-only for their scoped branch push and do not commit directly to `main`.
+`.github/workflows/clarissimi.yml` uses a read-only, advisory-by-default
+`pull_request` gate. On a push to `main`, the workflow matches new first-parent
+commits against merged PRs targeting `main`, excluding Clarissimi branches.
+Each match gets a separate review draft. To preview without publishing,
+dispatch on `main` with only `preview-from` set to the full SHA before the push.
+For promotion, supply only `draft-path` for an approved draft. The proposal
+jobs persist checkout credentials only for their scoped branch push and do
+not commit directly to `main`.
 
 The workflow intentionally has no provider token. Its deterministic initial
 draft is only an inbox scaffold: a maintainer or delegated coding agent must

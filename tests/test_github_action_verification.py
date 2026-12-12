@@ -12,7 +12,6 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 from verify_github_action import (  # noqa: E402
-    APPROVED_MOVING_ACTION_REFERENCES,
     _require_exact_action_pin,
     _verify_external_action_pins,
 )
@@ -25,11 +24,18 @@ class GitHubActionVerificationTests(unittest.TestCase):
     def test_repository_external_actions_are_sha_pinned(self) -> None:
         _verify_external_action_pins()
 
-    def test_only_clarissimi_workflow_can_use_the_moving_v0_channel(self) -> None:
-        self.assertEqual(
-            APPROVED_MOVING_ACTION_REFERENCES,
-            {Path(".github/workflows/clarissimi.yml"): {"0disoft/clarissimi@v0"}},
-        )
+    def test_clarissimi_cannot_use_the_moving_v0_channel(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            workflows = root / ".github" / "workflows"
+            workflows.mkdir(parents=True)
+            (workflows / "clarissimi.yml").write_text("uses: 0disoft/clarissimi@v0\n", encoding="utf-8")
+            with (
+                patch("verify_github_action.ROOT", root),
+                patch("verify_github_action.WORKFLOWS", workflows),
+                self.assertRaisesRegex(AssertionError, "clarissimi.yml"),
+            ):
+                _verify_external_action_pins()
 
     def test_nonzero_exit_does_not_publish_verified_stale_summary_state(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

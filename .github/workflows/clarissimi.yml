@@ -1,19 +1,24 @@
 name: Clarissimi contributor recognition
 
 on:
-  pull_request_target:
+  pull_request:
     branches:
       - main
     types:
       - opened
       - reopened
       - synchronize
-      - closed
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       draft-path:
         description: Approved draft path under .clarissimi/drafts/
-        required: true
+        required: false
+        type: string
+      preview-from:
+        description: Preview merged PRs since a full main commit SHA without posting drafts or comments
+        required: false
         type: string
 
 permissions: {}
@@ -21,9 +26,7 @@ permissions: {}
 jobs:
   review-decision:
     name: Clarissimi review decision
-    if: >
-      github.event_name == 'pull_request_target' &&
-      github.event.action != 'closed'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -32,17 +35,58 @@ jobs:
       issues: read
     steps:
       - name: Check contributor recognition decision
-        uses: 0disoft/clarissimi@v0 # moving-v0
+        uses: 0disoft/clarissimi@dc9495186fddcf0303f88aab774fc0424995e4e0 # v1.20.0
         with:
           mode: gate
           gate-mode: ${{ vars.CLARISSIMI_GATE_MODE || 'advisory' }}
 
+  merged-prs:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      numbers: ${{ steps.find.outputs.numbers }}
+    steps:
+      - name: Validate manual request
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          DRAFT: ${{ inputs.draft-path }}
+          PREVIEW: ${{ inputs.preview-from }}
+        run: |
+          if [[ -n "$DRAFT" && -z "$PREVIEW" ]]; then exit 0; fi
+          [[ -z "$DRAFT" && "$PREVIEW" =~ ^[0-9a-f]{40}$ ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'push' || inputs.preview-from
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: find
+        if: github.event_name == 'push' || inputs.preview-from
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before || inputs.preview-from }}
+        run: |
+          set -euo pipefail
+          # A single push can merge several PRs. Ignore commits on their side branches.
+          git rev-list --first-parent "$BEFORE..$GITHUB_SHA" > "$RUNNER_TEMP/commits"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?base=main&state=closed&per_page=100" \
+            --jq '.[] | select(.merged_at and (.head.ref | startswith("clarissimi/") | not)) | [.merge_commit_sha, .number]' |
+            jq -sr --rawfile commits "$RUNNER_TEMP/commits" '
+              ($commits | split("\n") | INDEX(.)) as $new |
+              map(select($new[.[0]]) | .[1]) | unique | "numbers=\(.)"
+            ' >> "$GITHUB_OUTPUT"
+
   stage-draft:
-    name: Stage merged pull request draft
-    if: >
-      github.event_name == 'pull_request_target' &&
-      github.event.pull_request.merged == true &&
-      !startsWith(github.event.pull_request.head.ref, 'clarissimi/')
+    name: Check merged PR ${{ matrix.number }}
+    needs: merged-prs
+    if: needs.merged-prs.outputs.numbers != '' && needs.merged-prs.outputs.numbers != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        number: ${{ fromJSON(needs.merged-prs.outputs.numbers) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -51,21 +95,55 @@ jobs:
       issues: read
     steps:
       - name: Checkout trusted base branch
+        if: github.event_name == 'push'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: true # Clarissimi publishes a review branch with this scoped token.
 
+      - name: Load merged PR from GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ matrix.number }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" |
+            jq -e 'select(.merged and .base.ref == "main") | {repository: .base.repo, pull_request: .}' > "$RUNNER_TEMP/pr.json"
+
+      - name: Replay advisory review check
+        if: github.event_name == 'workflow_dispatch'
+        uses: 0disoft/clarissimi@dc9495186fddcf0303f88aab774fc0424995e4e0 # v1.20.0
+        with:
+          mode: gate
+          gate-mode: advisory
+          event-path: ${{ runner.temp }}/pr.json
+
+      - name: Preview contributor recognition
+        if: github.event_name == 'workflow_dispatch'
+        id: preview
+        uses: 0disoft/clarissimi@dc9495186fddcf0303f88aab774fc0424995e4e0 # v1.20.0
+        with:
+          mode: dry-run
+          event-path: ${{ runner.temp }}/pr.json
+      - name: Verify preview
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          COUNT: ${{ steps.preview.outputs.draft-count }}
+        run: test "$COUNT" = 1
+
       - name: Stage contributor recognition draft
-        uses: 0disoft/clarissimi@v0 # moving-v0
+        if: github.event_name == 'push'
+        uses: 0disoft/clarissimi@dc9495186fddcf0303f88aab774fc0424995e4e0 # v1.20.0
         with:
           mode: stage-draft
+          event-path: ${{ runner.temp }}/pr.json
           base-branch: main
           comment-mode: upsert
 
   promote-draft:
     name: Propose approved contributor recognition
-    if: github.event_name == 'workflow_dispatch'
+    needs: merged-prs
+    if: github.event_name == 'workflow_dispatch' && inputs.draft-path
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -80,7 +158,7 @@ jobs:
           persist-credentials: true # Clarissimi publishes a review branch with this scoped token.
 
       - name: Propose approved contributor recognition
-        uses: 0disoft/clarissimi@v0 # moving-v0
+        uses: 0disoft/clarissimi@dc9495186fddcf0303f88aab774fc0424995e4e0 # v1.20.0
         with:
           mode: promote-draft
           draft-path: ${{ inputs.draft-path }}
