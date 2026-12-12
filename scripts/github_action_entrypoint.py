@@ -73,7 +73,13 @@ def main() -> int:
     env = os.environ.copy()
     env["UV_PROJECT_ENVIRONMENT"] = str(runner_temp / "ai-bom-generator-venv")
     env["UV_CACHE_DIR"] = str(runner_temp / "ai-bom-generator-uv-cache")
-    result = subprocess.run(args, cwd=workspace, env=env)
+    try:
+        result = subprocess.run(args, cwd=workspace, env=env)
+    except OSError as exc:
+        reason = exc.strerror or type(exc).__name__
+        print(f"Could not start uv for AI-BOM generation: {reason}", file=sys.stderr)
+        _write_basic_outputs(exit_code=70)
+        return 70
     return _write_outputs(output, warning_report, summary, manifest, error_report, result.returncode)
 
 

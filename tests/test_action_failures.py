@@ -38,3 +38,15 @@ class ActionFailureTests(unittest.TestCase):
                 self.assertIn("\n70\n", data)
                 self.assertNotIn("bom-path<<", data)
                 self.assertNotIn("status<<", data)
+
+    def test_runner_launch_failure_reports_internal_exit_without_output_paths(self):
+        for failure in (FileNotFoundError(2, "runner absent"), PermissionError(13, "runner denied")):
+            with self.subTest(failure=failure):
+                self.outputs.unlink(missing_ok=True)
+                with patch.object(action.subprocess, "run", side_effect=failure), redirect_stderr(StringIO()) as err:
+                    self.assertEqual(action.main(), 70)
+                self.assertIn("Could not start uv", err.getvalue())
+                self.assertIn(failure.strerror, err.getvalue())
+                data = self.outputs.read_text(encoding="utf-8")
+                self.assertIn("\n70\n", data)
+                self.assertNotIn("bom-path<<", data)
