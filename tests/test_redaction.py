@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import patch
 
 from ai_bom_generator.errors import InvalidInputError
 from ai_bom_generator.reporting.error_report import build_error_report
+from ai_bom_generator.security import redaction
 from ai_bom_generator.security.redaction import Redactor
 
 
@@ -25,6 +27,16 @@ class RedactionTests(unittest.TestCase):
         self.assertEqual(redacted["aws_secret_access_key"], "REDACTED")
         self.assertEqual(redacted["metadata"]["authorization"], "REDACTED")
         self.assertEqual(redacted["safe_name"], "public-model")
+
+    def test_repeated_fields_reuse_key_decisions_but_process_every_value(self) -> None:
+        rows = [{"name": f"pkg-{index}", "serviceToken": str(index)} for index in range(100)]
+        rows[-1]["name"] = "token=sample"
+        with patch.object(redaction, "_is_sensitive_key", wraps=redaction._is_sensitive_key) as classify:
+            result = Redactor("strict").redact_json(rows)
+            self.assertEqual(classify.call_count, 2)
+        self.assertEqual([row["name"] for row in result],
+                         [f"pkg-{index}" for index in range(99)] + ["token=REDACTED"])
+        self.assertTrue(all(row["serviceToken"] == "REDACTED" for row in result))
 
     def test_sensitive_keys_keep_word_boundaries_across_casing_styles(self) -> None:
         strict = Redactor("strict")

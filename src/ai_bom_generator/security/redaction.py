@@ -49,6 +49,7 @@ class Redactor:
         if mode not in {"strict", "off"}:
             raise ValueError(f"Unsupported redaction mode: {mode}")
         self.mode = mode
+        self._key_decisions: dict[str, bool] = {}
 
     def redact_text(self, value: str) -> str:
         if self.mode == "off":
@@ -66,7 +67,12 @@ class Redactor:
     def redact_key_value(self, key: str, value: Any) -> Any:
         if self.mode == "off":
             return value
-        if _is_sensitive_key(key):
+        sensitive = self._key_decisions.get(key)
+        if sensitive is None:
+            sensitive = _is_sensitive_key(key)
+            if len(key) <= 128 and len(self._key_decisions) < 256:
+                self._key_decisions[key] = sensitive
+        if sensitive:
             return "REDACTED"
         return self.redact_json(value)
 
