@@ -1,12 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import replace
-import tomllib
-
-from packaging.utils import InvalidName, canonicalize_name
 
 from ai_bom_generator.collectors.dependency_parsers.common import (
-    DependencyParseError,
     DependencyParseIssue,
     DependencyParseResult,
     ParserLimits,
@@ -15,6 +11,7 @@ from ai_bom_generator.collectors.dependency_parsers.common import (
     parse_result,
     source_revision,
 )
+from ai_bom_generator.collectors.dependency_parsers.toml_lock import iter_packages, load_lock
 from ai_bom_generator.domain.dependency import (
     DependencyArtifactHash,
     DependencyPackage,
@@ -33,40 +30,12 @@ def parse_uv_lock(
     redactor: Redactor,
     limits: ParserLimits,
 ) -> DependencyParseResult:
-    try:
-        document = tomllib.loads(payload.decode("utf-8"))
-    except ValueError as exc:
-        raise DependencyParseError("uv.lock is not valid UTF-8 TOML") from exc
-
-    raw_packages = document.get("package")
-    if not isinstance(raw_packages, list):
-        raise DependencyParseError("uv.lock does not contain a package array")
-    limits.check_package_count(len(raw_packages))
+    document = load_lock(payload, "uv.lock")
 
     packages: list[DependencyPackage] = []
     issues: list[DependencyParseIssue] = []
-    for index, item in enumerate(raw_packages):
-        location = f"package[{index}]"
-        if not isinstance(item, dict):
-            issues.append(DependencyParseIssue(location, "package entry is not a table"))
-            continue
-        name = item.get("name")
-        version = item.get("version")
-        if not isinstance(name, str) or not name.strip():
-            issues.append(DependencyParseIssue(location, "package name is missing or invalid"))
-            continue
-        if version is not None and not isinstance(version, str):
-            issues.append(DependencyParseIssue(location, "package version is not a string"))
-            continue
-
-        try:
-            canonical_name = canonicalize_name(name, validate=True)
-        except InvalidName:
-            issues.append(
-                DependencyParseIssue(location, "package name is not a valid Python distribution name")
-            )
-            continue
-        normalized_version = version.strip() if isinstance(version, str) and version.strip() else None
+    records = iter_packages(document, "uv.lock", limits, issues, version_required=False)
+    for location, item, canonical_name, normalized_version in records:
         requirement = canonical_name
         if normalized_version:
             requirement = f"{canonical_name}=={normalized_version}"

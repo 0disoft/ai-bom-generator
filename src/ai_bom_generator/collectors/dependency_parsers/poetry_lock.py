@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-import tomllib
 
-from packaging.utils import InvalidName, canonicalize_name
 from packaging.version import InvalidVersion, Version
 
 from ai_bom_generator.collectors.dependency_parsers.common import (
@@ -16,6 +14,7 @@ from ai_bom_generator.collectors.dependency_parsers.common import (
     parse_artifact_hash,
     parse_result,
 )
+from ai_bom_generator.collectors.dependency_parsers.toml_lock import iter_packages, load_lock
 from ai_bom_generator.domain.dependency import (
     DependencyArtifactHash,
     DependencyPackage,
@@ -35,43 +34,14 @@ def parse_poetry_lock(
     redactor: Redactor,
     limits: ParserLimits,
 ) -> DependencyParseResult:
-    try:
-        document = tomllib.loads(payload.decode("utf-8"))
-    except ValueError as exc:
-        raise DependencyParseError("poetry.lock is not valid UTF-8 TOML") from exc
-
+    document = load_lock(payload, "poetry.lock")
     _validate_lock_version(document.get("metadata"))
-    raw_packages = document.get("package")
-    if not isinstance(raw_packages, list):
-        raise DependencyParseError("poetry.lock does not contain a package array")
-    limits.check_package_count(len(raw_packages))
 
     packages: list[DependencyPackage] = []
     issues: list[DependencyParseIssue] = []
-    for index, item in enumerate(raw_packages):
-        location = f"package[{index}]"
-        if not isinstance(item, dict):
-            issues.append(DependencyParseIssue(location, "package entry is not a table"))
-            continue
-
-        name = item.get("name")
-        version = item.get("version")
-        if not isinstance(name, str) or not name.strip():
-            issues.append(DependencyParseIssue(location, "package name is missing or invalid"))
-            continue
-        if not isinstance(version, str) or not version.strip():
-            issues.append(DependencyParseIssue(location, "package version is missing or invalid"))
-            continue
-        try:
-            canonical_name = canonicalize_name(name, validate=True)
-        except InvalidName:
-            issues.append(
-                DependencyParseIssue(location, "package name is not a valid Python distribution name")
-            )
-            continue
-
+    records = iter_packages(document, "poetry.lock", limits, issues, version_required=True)
+    for location, item, canonical_name, normalized_version in records:
         marker = _package_marker(item.get("markers"), location, redactor, issues)
-        normalized_version = version.strip()
         source = _package_source(item.get("source"), location, redactor, issues)
         source = replace(
             source,
