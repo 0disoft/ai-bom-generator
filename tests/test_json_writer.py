@@ -158,6 +158,18 @@ class JsonWriterTests(unittest.TestCase):
             self.assertEqual(old, {path: path.read_bytes() for path in old})
             self.assertEqual([], list(root.glob(".*.tmp")))
 
+    def test_manifest_build_failure_leaves_no_stage_files(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            bom, manifest = root / "bom.json", root / "manifest.json"
+            write_json_output_set([("bom", bom, 1)], manifest)
+            old = {path: path.read_bytes() for path in (bom, manifest)}
+            with patch.object(json_writer, "_build_output_manifest", side_effect=ValueError("invalid manifest")):
+                with self.assertRaisesRegex(ValueError, "invalid manifest"):
+                    write_json_output_set([("bom", bom, 2)], manifest)
+            self.assertEqual(old, {path: path.read_bytes() for path in old})
+            self.assertEqual([], list(root.glob(".*.tmp")))
+
     def test_replace_failure_restores_previous_committed_set(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             work = Path(temp)

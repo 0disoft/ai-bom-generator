@@ -60,8 +60,8 @@ def write_json_output_set(items: Iterable[JsonOutputPayload], manifest_path: Pat
             _write_temp_json_file(temp_path, payload)
 
         manifest_path.parent.mkdir(parents=True, exist_ok=True)
-        manifest_temp_path = _create_temp_path(manifest_path)
         manifest_payload = _build_output_manifest(staged)
+        manifest_temp_path = _create_temp_path(manifest_path)
         staged.append(("manifest", manifest_temp_path, manifest_path))
         _write_temp_json_file(manifest_temp_path, manifest_payload)
 
