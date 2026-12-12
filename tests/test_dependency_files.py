@@ -22,6 +22,19 @@ class DependencyFileTests(unittest.TestCase):
         self.assertEqual(detect_dependency_format("requirements-dev.txt", None), "requirements")
         self.assertEqual(detect_dependency_format("poetry.lock", None), "poetry")
 
+    def test_pip_hash_options_are_not_extracted_from_quoted_markers(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "requirements.txt"
+            for quote in ("'", '"'):
+                path.write_text(
+                    f"demo==1; platform_release == {quote}a --hash=sha256:abc b{quote} "
+                    "--hash=sha256:123 # --hash=sha256:456\n", encoding="utf-8",
+                )
+                result = parse_dependency_file(path, path.name, "requirements", Redactor("strict"))
+                package, = result.packages
+                self.assertEqual(package.marker, 'platform_release == "a --hash=sha256:abc b"')
+                self.assertEqual([h.value for h in package.package_source.artifact_hashes], ["123"])
+
     def test_requirements_parser_handles_pep508_hashes_and_skips_directives(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "requirements.txt"
