@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from contextlib import ExitStack, contextmanager
+import errno
 import hashlib
 import json
 import os
@@ -166,7 +167,9 @@ def _output_path_lock(output_path: Path):
         try:
             _lock_file(handle)
         except OSError as exc:
-            raise OutputSetLockedError(f"Output path is already being committed: {output_path}") from exc
+            if exc.errno in (errno.EAGAIN, errno.EWOULDBLOCK) or (os.name == "nt" and exc.errno == errno.EACCES):
+                raise OutputSetLockedError(f"Output path is already being committed: {output_path}") from exc
+            raise OutputSetLockedError(f"Cannot acquire output lock for {output_path}: {exc}") from exc
         try:
             yield
         except BaseException as failure:

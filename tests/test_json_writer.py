@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import errno
 import json
 from pathlib import Path
 import tempfile
@@ -141,6 +142,21 @@ class JsonWriterTests(unittest.TestCase):
                 with self.assertRaisesRegex(OSError, "unlock failed"):
                     with json_writer._output_set_lock([output]):
                         pass
+
+    def test_lock_resource_error_is_not_reported_as_concurrent_writer(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            bom, manifest = root / "bom.json", root / "manifest.json"
+            write_json_output_set([("bom", bom, 1)], manifest)
+            old = {path: path.read_bytes() for path in (bom, manifest)}
+            failure = OSError(errno.ENOLCK, "no locks available")
+            with patch.object(json_writer, "_lock_file", side_effect=failure):
+                with self.assertRaisesRegex(OutputSetLockedError, "bom.json.*no locks available") as caught:
+                    write_json_output_set([("bom", bom, 2)], manifest)
+            self.assertIs(caught.exception.__cause__, failure)
+            self.assertNotIn("already being committed", str(caught.exception))
+            self.assertEqual(old, {path: path.read_bytes() for path in old})
+            self.assertEqual([], list(root.glob(".*.tmp")))
 
     def test_replace_failure_restores_previous_committed_set(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
