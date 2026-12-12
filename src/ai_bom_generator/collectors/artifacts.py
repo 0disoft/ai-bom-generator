@@ -282,33 +282,29 @@ def _scan_candidate_artifact_paths(
         current = pending.pop()
         # Enumerate incrementally: os.walk materializes an entire flat directory
         # before a caller can apply a budget. Do not retain arbitrary partial results.
-        entries: list[Path] = []
         directories: list[Path] = []
+        prefix = "" if current == root else current.relative_to(root).as_posix() + "/"
         with os.scandir(current) as iterator:
             for item in iterator:
                 visited += 1
                 if visited > scan_limit:
                     raise ArtifactTraversalLimit
-                entry = current / item.name
-                entries.append(entry)
                 if item.is_dir(follow_symlinks=False):
-                    directories.append(entry)
-        entries.sort()
+                    directories.append(current / item.name)
 
-        for entry in entries:
-            relative = entry.relative_to(root).as_posix()
-            for result in results:
-                if result.limit_exceeded:
-                    continue
-                if _is_excluded(entry, root, result.spec.excludes):
-                    continue
-                if not _matches_glob(relative, result.spec.pattern):
-                    continue
-                if len(result.matches) >= match_limit:
-                    result.matches.clear()
-                    result.limit_exceeded = True
-                    continue
-                result.matches.append(entry)
+                # Only retained matches need Path objects and a deterministic sort.
+                relative = prefix + item.name
+                for result in results:
+                    if result.limit_exceeded or not _matches_glob(relative, result.spec.pattern):
+                        continue
+                    entry = current / item.name
+                    if _is_excluded(entry, root, result.spec.excludes):
+                        continue
+                    if len(result.matches) >= match_limit:
+                        result.matches.clear()
+                        result.limit_exceeded = True
+                        continue
+                    result.matches.append(entry)
 
         active_results = [result for result in results if not result.limit_exceeded]
         if not active_results:
