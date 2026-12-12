@@ -26,8 +26,9 @@ _ASSIGNMENT_KEYS = "|".join(
 )
 
 
+_URI_USERINFO = re.compile(r"(?i)([a-z][a-z0-9+.-]*://)[^/\s:@]+:[^/\s@]+@")
 SECRET_PATTERNS = [
-    re.compile(r"(?i)([a-z][a-z0-9+.-]*://)[^/\s:@]+:[^/\s@]+@"),
+    _URI_USERINFO,
     re.compile(rf"(?i)\b((?:{_ASSIGNMENT_KEYS})=)[^&\s]+"),
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----", re.DOTALL),
     re.compile(r"(?i)\b(?:ghp|gho|github_pat|sk|sk-proj)-[A-Za-z0-9_\-]{12,}\b"),
@@ -52,7 +53,10 @@ class Redactor:
             return value
         redacted = value
         for pattern in SECRET_PATTERNS:
-            redacted = pattern.sub(lambda match: _mask_match(match), redacted)
+            # Avoid scanning every possible URI scheme start in long hashes.
+            if pattern is _URI_USERINFO and ("://" not in redacted or "@" not in redacted):
+                continue
+            redacted = pattern.sub(_mask_match, redacted)
         return redacted
 
     def redact_key_value(self, key: str, value: Any) -> Any:
