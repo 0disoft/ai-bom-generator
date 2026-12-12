@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 import json
 from pathlib import Path
 from typing import Any
@@ -34,9 +35,16 @@ def validate_with_schema(payload: Any, schema_path: Path, schema_name: str) -> N
         raise SchemaValidationError(schema_name=schema_name, message=first.message, path=tuple(str(item) for item in first.path))
 
 
-def validate_with_draft7(payload: Any, schema_path: Path, schema_name: str) -> None:
-    schema = load_schema(schema_path)
+@lru_cache(maxsize=4)
+def _checked_draft7_schema(text: str) -> dict[str, Any]:
+    # Cache only checked schema content. Each document gets its own validator.
+    schema = json.loads(text)
     Draft7Validator.check_schema(schema)
+    return schema
+
+
+def validate_with_draft7(payload: Any, schema_path: Path, schema_name: str) -> None:
+    schema = _checked_draft7_schema(schema_path.read_text(encoding="utf-8"))
     errors = sorted(Draft7Validator(schema).iter_errors(payload), key=lambda item: list(item.path))
     if errors:
         first = errors[0]
