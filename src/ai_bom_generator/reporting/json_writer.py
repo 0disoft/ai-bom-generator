@@ -78,7 +78,8 @@ def _commit_staged_output_set(staged: list[tuple[str, Path, Path]]) -> None:
     backups: list[tuple[Path, Path]] = []
     replaced: list[Path] = []
     try:
-        for _, _, path in staged:
+        # The manifest is staged last. Withdraw it first and restore it last.
+        for _, _, path in reversed(staged):
             if not path.exists():
                 continue
             backup_path = _create_temp_path(path)
@@ -89,19 +90,28 @@ def _commit_staged_output_set(staged: list[tuple[str, Path, Path]]) -> None:
         for _, temp_path, path in staged:
             os.replace(temp_path, path)
             replaced.append(path)
-    except Exception:
+    except Exception as failure:
+        errors = []
+        original_paths = {path for _, path in backups}
         for path in replaced:
+            if path in original_paths:
+                continue  # os.replace restores the original directly.
             try:
                 path.unlink(missing_ok=True)
-            except OSError:
-                pass
+            except OSError as exc:
+                errors.append(f"cannot remove {path}: {exc}")
         for backup_path, path in reversed(backups):
+            if path == staged[-1][2] and errors:
+                errors.append(f"manifest retained at {backup_path}")
+                continue
             try:
                 os.replace(backup_path, path)
-            except OSError:
-                pass
+            except OSError as exc:
+                errors.append(f"cannot restore {path} from {backup_path}: {exc}")
+        if errors:
+            raise OSError(f"{failure}. Rollback incomplete: " + "; ".join(errors)) from failure
         raise
-    finally:
+    else:
         for backup_path, _ in backups:
             try:
                 backup_path.unlink(missing_ok=True)

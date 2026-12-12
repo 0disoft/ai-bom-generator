@@ -42,6 +42,35 @@ class JsonWriterTests(unittest.TestCase):
             self.assertFalse(first_manifest.exists())
             self.assertFalse(second_manifest.exists())
 
+    def test_failed_restore_retains_backup_and_withholds_manifest(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            bom, warnings, manifest = (root / name for name in ("bom", "warnings", "manifest"))
+            write_json_output_set([("bom", bom, 1), ("warning_report", warnings, 1)], manifest)
+            original = bom.read_bytes()
+            old_manifest = manifest.read_bytes()
+            replace = json_writer.os.replace
+            publishing_failed = False
+
+            def fail_twice(src: Path, dst: Path) -> None:
+                nonlocal publishing_failed
+                if dst == warnings and not publishing_failed:
+                    publishing_failed = True
+                    raise OSError("publish blocked")
+                if publishing_failed and dst == bom:
+                    raise OSError("restore blocked")
+                replace(src, dst)
+
+            with patch.object(json_writer.os, "replace", side_effect=fail_twice):
+                with self.assertRaisesRegex(OSError, "publish blocked.*restore blocked") as caught:
+                    write_json_output_set([("bom", bom, 2), ("warning_report", warnings, 2)], manifest)
+            self.assertFalse(manifest.exists())
+            self.assertEqual(json.loads(warnings.read_bytes()), 1)
+            for name, expected in (("bom", original), ("manifest", old_manifest)):
+                backup, = root.glob(f".{name}.*.tmp")
+                self.assertEqual(backup.read_bytes(), expected)
+                self.assertIn(str(backup), str(caught.exception))
+
     def test_replace_failure_restores_previous_committed_set(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             work = Path(temp)
