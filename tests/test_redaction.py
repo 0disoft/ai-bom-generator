@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import unittest
 
+from ai_bom_generator.errors import InvalidInputError
+from ai_bom_generator.reporting.error_report import build_error_report
 from ai_bom_generator.security.redaction import Redactor
 
 
@@ -33,6 +35,20 @@ class RedactionTests(unittest.TestCase):
                 self.assertEqual(Redactor("off").redact_json(data), data)
         public = {"tokenCount": 7, "modelKey": "sample", "tokenizerName": "demo"}
         self.assertEqual(strict.redact_json(public), public)
+
+    def test_sensitive_assignments_in_urls_and_failure_diagnostics(self) -> None:
+        strict = Redactor("strict")
+        for key in ("client_secret", "refresh_token", "id_token", "private_key",
+                    "accessKey", "client-secret", "credentials"):
+            with self.subTest(key=key):
+                url = f"https://example.invalid/model?{key}=sample&version=1"
+                masked = f"https://example.invalid/model?{key}=REDACTED&version=1"
+                self.assertEqual(strict.redact_text(url), masked)
+                self.assertEqual(Redactor("off").redact_text(url), url)
+                error = InvalidInputError(f"Invalid input {key}=sample")
+                self.assertNotIn("sample", str(build_error_report(error, strict)))
+        public = "token_count=42 version=2 monkey=demo"
+        self.assertEqual(strict.redact_text(public), public)
 
     def test_strict_redaction_masks_provider_token_shapes(self) -> None:
         redactor = Redactor("strict")
