@@ -181,6 +181,10 @@
       "reviewed_from": "draft"
     },
     {
+      "path": "CONTRIBUTORS.md",
+      "kind": "generated-report"
+    },
+    {
       "path": "CHANGELOG.md",
       "kind": "historical-note"
     },
