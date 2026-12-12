@@ -24,6 +24,16 @@ class RedactionTests(unittest.TestCase):
         self.assertEqual(redacted["metadata"]["authorization"], "REDACTED")
         self.assertEqual(redacted["safe_name"], "public-model")
 
+    def test_sensitive_keys_keep_word_boundaries_across_casing_styles(self) -> None:
+        strict = Redactor("strict")
+        for key in ("apiKey", "APIKey", "serviceAccessToken", "ClientSecret", "privateKey", "PaSsWoRd", "aPi_KeY"):
+            with self.subTest(key=key):
+                data = {"metadata": [{key: "sample"}]}
+                self.assertEqual(strict.redact_json(data), {"metadata": [{key: "REDACTED"}]})
+                self.assertEqual(Redactor("off").redact_json(data), data)
+        public = {"tokenCount": 7, "modelKey": "sample", "tokenizerName": "demo"}
+        self.assertEqual(strict.redact_json(public), public)
+
     def test_strict_redaction_masks_provider_token_shapes(self) -> None:
         redactor = Redactor("strict")
         value = (

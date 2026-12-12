@@ -79,6 +79,15 @@ def _mask_match(match: re.Match[str]) -> str:
 
 
 def _is_sensitive_key(key: str) -> bool:
+    if _matches_sensitive_name(key):
+        return True
+    # Also preserve word boundaries before case folding, including acronym prefixes.
+    words = re.sub(r"(?<=[A-Z])(?=[A-Z][a-z])", "_", key)
+    words = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", words)
+    return words != key and _matches_sensitive_name(words)
+
+
+def _matches_sensitive_name(key: str) -> bool:
     normalized = re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_")
     if normalized in _SENSITIVE_KEY_NAMES:
         return True

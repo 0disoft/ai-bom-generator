@@ -17,6 +17,12 @@ class SensitiveConfigTests(unittest.TestCase):
         for text in ("private-container", "api_key", "synthetic-value", "private-name"):
             self.assertNotIn(text, rendered)
 
+    def test_mixed_case_sensitive_keys_warn_at_the_section_boundary(self):
+        config = LoadedConfig(None, {"model": {"clientSecret": "sample"}, "datasets": [{"APIKey": "sample"}]})
+        warnings = sensitive_config_warnings(config)
+        self.assertEqual([item.object_id for item in warnings], ["model", "datasets[0]"])
+        self.assertTrue(all(item.code == "SENSITIVE_CONFIG_KEY" for item in warnings))
+
     def test_benign_names_do_not_warn(self):
         self.assertEqual(sensitive_config_warnings(LoadedConfig(None, {
             "model": {"tokenizer": "bpe", "secret_count": 0, "monkey": "value"},
