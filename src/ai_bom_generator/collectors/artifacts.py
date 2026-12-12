@@ -402,22 +402,29 @@ def _matches_glob(relative_path: str, pattern: str) -> bool:
         return False
     path_parts = tuple(part for part in relative_path.replace("\\", "/").split("/") if part)
 
-    @lru_cache(maxsize=None)
-    def match(pattern_index: int, path_index: int) -> bool:
-        if pattern_index == len(pattern_parts):
-            return path_index == len(path_parts)
-        pattern_part = pattern_parts[pattern_index]
-        if pattern_part == "**":
-            return match(pattern_index + 1, path_index) or (
-                path_index < len(path_parts) and match(pattern_index, path_index + 1)
-            )
-        return (
-            path_index < len(path_parts)
-            and fnmatch.fnmatchcase(path_parts[path_index], pattern_part)
-            and match(pattern_index + 1, path_index + 1)
-        )
+    pattern_index = path_index = 0
+    globstar = -1
+    consumed = 0
+    while path_index < len(path_parts):
+        if pattern_index < len(pattern_parts):
+            part = pattern_parts[pattern_index]
+            if part == "**":
+                globstar = pattern_index
+                consumed = path_index
+                pattern_index += 1
+                continue
+            if fnmatch.fnmatchcase(path_parts[path_index], part):
+                path_index += 1
+                pattern_index += 1
+                continue
+        if globstar < 0:
+            return False
+        # Retry the suffix after letting the latest ** consume one more segment.
+        consumed += 1
+        path_index = consumed
+        pattern_index = globstar + 1
 
-    return match(0, 0)
+    return all(part == "**" for part in pattern_parts[pattern_index:])
 
 
 @lru_cache(maxsize=512)

@@ -37,6 +37,12 @@ class ArtifactCollectionTests(unittest.TestCase):
         self.assertFalse(artifacts._matches_glob("models/model.bin", "*.bin"))
         self.assertTrue(artifacts._matches_glob("models/model.bin", "**/*.bin"))
 
+    def test_deep_globstar_matches_without_call_stack_limit(self) -> None:
+        path = "m/" + "a/" * 1110 + "checkpoint/old/checkpoint/model.bin"
+        self.assertTrue(artifacts._matches_glob(path, "m/**/checkpoint/model.bin"))
+        self.assertTrue(artifacts._matches_glob(path, "m/**/old/**/model.*"))
+        self.assertFalse(artifacts._matches_glob(path, "m/**/checkpoint/other.bin"))
+
     def test_filename_exclusion_does_not_prune_unmatched_parent(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
