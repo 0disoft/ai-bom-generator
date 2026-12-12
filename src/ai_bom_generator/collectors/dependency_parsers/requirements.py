@@ -115,10 +115,7 @@ def parse_requirements(
                 source=SourceLocation(path=relative_path, field=location, collector="dependency"),
             )
         )
-        if len(packages) > limits.max_packages:
-            raise DependencyFileLimitError(
-                f"dependency file contains more than {limits.max_packages} packages"
-            )
+        limits.check_package_count(len(packages))
     return parse_result(packages, issues)
 
 

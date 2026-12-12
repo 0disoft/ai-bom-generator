@@ -6,7 +6,6 @@ import tomllib
 from packaging.utils import InvalidName, canonicalize_name
 
 from ai_bom_generator.collectors.dependency_parsers.common import (
-    DependencyFileLimitError,
     DependencyParseError,
     DependencyParseIssue,
     DependencyParseResult,
@@ -42,10 +41,7 @@ def parse_uv_lock(
     raw_packages = document.get("package")
     if not isinstance(raw_packages, list):
         raise DependencyParseError("uv.lock does not contain a package array")
-    if len(raw_packages) > limits.max_packages:
-        raise DependencyFileLimitError(
-            f"dependency file contains more than {limits.max_packages} packages"
-        )
+    limits.check_package_count(len(raw_packages))
 
     packages: list[DependencyPackage] = []
     issues: list[DependencyParseIssue] = []

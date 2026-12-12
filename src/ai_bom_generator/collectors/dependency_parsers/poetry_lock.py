@@ -44,10 +44,7 @@ def parse_poetry_lock(
     raw_packages = document.get("package")
     if not isinstance(raw_packages, list):
         raise DependencyParseError("poetry.lock does not contain a package array")
-    if len(raw_packages) > limits.max_packages:
-        raise DependencyFileLimitError(
-            f"dependency file contains more than {limits.max_packages} packages"
-        )
+    limits.check_package_count(len(raw_packages))
 
     packages: list[DependencyPackage] = []
     issues: list[DependencyParseIssue] = []

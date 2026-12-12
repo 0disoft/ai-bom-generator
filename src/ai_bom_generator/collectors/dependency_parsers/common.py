@@ -22,6 +22,12 @@ class ParserLimits:
     max_pipenv_sources: int
     max_pipenv_json_depth: int
 
+    def check_package_count(self, count: int) -> None:
+        if count > self.max_packages:
+            raise DependencyFileLimitError(
+                f"dependency file contains more than {self.max_packages} packages"
+            )
+
 
 @dataclass(frozen=True)
 class DependencyParseIssue:

@@ -88,10 +88,7 @@ def parse_pipenv_lock(
         package_count += len(value)
     if not groups:
         raise DependencyParseError("Pipfile.lock does not contain default or develop dependencies")
-    if package_count > limits.max_packages:
-        raise DependencyFileLimitError(
-            f"dependency file contains more than {limits.max_packages} packages"
-        )
+    limits.check_package_count(package_count)
 
     for key, value in document.items():
         if key not in {"_meta", *_GROUPS} and isinstance(value, dict):
