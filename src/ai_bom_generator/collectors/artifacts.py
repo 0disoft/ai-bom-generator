@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 
 from ai_bom_generator.config import LoadedConfig
+from ai_bom_generator.config.artifact_options import LIMIT_CEILINGS
 from ai_bom_generator.domain.artifact import ModelArtifact
 from ai_bom_generator.domain.source_location import SourceLocation
 from ai_bom_generator.domain.warning import Warning
@@ -15,10 +16,10 @@ from ai_bom_generator.hashing import sha256_file_snapshot
 from ai_bom_generator.security import PathPolicy
 
 
-_MAX_ARTIFACT_MATCHES_PER_PATTERN = 256
-_MAX_ARTIFACT_SINGLE_FILE_BYTES = 16 * 1024 * 1024 * 1024
-_MAX_ARTIFACT_TOTAL_BYTES = 25 * 1024 * 1024 * 1024
-_MAX_VISITED_ENTRIES = 100_000
+_MAX_ARTIFACT_MATCHES_PER_PATTERN = LIMIT_CEILINGS["matches_per_pattern"]
+_MAX_ARTIFACT_SINGLE_FILE_BYTES = LIMIT_CEILINGS["single_file_bytes"]
+_MAX_ARTIFACT_TOTAL_BYTES = LIMIT_CEILINGS["total_bytes"]
+_MAX_VISITED_ENTRIES = LIMIT_CEILINGS["visited_entries"]
 _DISCOVERED_ARTIFACT_PATTERNS = (
     "**/*.safetensors",
     "**/*.gguf",
