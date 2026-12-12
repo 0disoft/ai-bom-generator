@@ -397,11 +397,7 @@ def _is_excluded(path: Path, root: Path, excludes: tuple[str, ...]) -> bool:
 
 def _is_excluded_subtree(path: Path, root: Path, excludes: tuple[str, ...]) -> bool:
     relative = path.relative_to(root).as_posix()
-    descendant = f"{relative}/__ai_bom_descendant__"
-    return any(
-        _matches_glob(relative, pattern) or _matches_glob(descendant, pattern)
-        for pattern in excludes
-    )
+    return any(_matches_glob(relative, pattern) for pattern in excludes)
 
 
 def _matches_glob(relative_path: str, pattern: str) -> bool:

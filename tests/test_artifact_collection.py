@@ -37,6 +37,18 @@ class ArtifactCollectionTests(unittest.TestCase):
         self.assertFalse(artifacts._matches_glob("models/model.bin", "*.bin"))
         self.assertTrue(artifacts._matches_glob("models/model.bin", "**/*.bin"))
 
+    def test_filename_exclusion_does_not_prune_unmatched_parent(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            folder = root / "weights"
+            folder.mkdir()
+            keep = folder / "model.bin"
+            keep.touch()
+            (folder / "_skip.bin").touch()
+            spec = artifacts._ArtifactPatternSpec("**/*.bin", "artifacts.include", ("**/_*",), False)
+            result, = artifacts._scan_candidate_artifact_paths(root, [spec])
+            self.assertEqual(result.matches, [keep])
+
     def test_discovery_prunes_excluded_subtrees_during_single_walk(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
