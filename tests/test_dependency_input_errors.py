@@ -32,3 +32,17 @@ class DependencyInputErrors(unittest.TestCase):
             self.parse("conda-lock", 'version: 1\nmetadata: {channels: ["https://[bad"], platforms: [linux-64]}\n'
                        'package:\n- {name: demo, version: "1", manager: conda, platform: linux-64, '
                        'url: "https://example.invalid/x", hash: {md5: "' + "a" * 32 + '"}}')
+
+    def test_invalid_yaml_date_is_a_file_error(self):
+        with self.assertRaisesRegex(DependencyParseError, "conda-lock file"):
+            self.parse("conda-lock", "version: 1\nmetadata: {channels: [], platforms: []}\n"
+                       "package: []\ncreated: 2026-02-30\n")
+
+    def test_json_integer_conversion_error_is_a_file_error(self):
+        import sys
+
+        limit = sys.get_int_max_str_digits()
+        if limit == 0:
+            self.skipTest("Python integer conversion limit is disabled")
+        with self.assertRaisesRegex(DependencyParseError, "Pipfile.lock is not valid"):
+            self.parse("pipenv", '{"_meta":{"pipfile-spec":6},"default":{},"x":' + "1" * (limit + 1) + "}")

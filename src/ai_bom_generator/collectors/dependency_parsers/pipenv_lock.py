@@ -59,7 +59,7 @@ def parse_pipenv_lock(
             payload.decode("utf-8"),
             object_pairs_hook=_object_without_duplicate_keys,
         )
-    except (UnicodeDecodeError, json.JSONDecodeError, _DuplicateKeyError, RecursionError) as exc:
+    except (ValueError, RecursionError) as exc:
         raise DependencyParseError("Pipfile.lock is not valid duplicate-free UTF-8 JSON") from exc
     if not isinstance(document, dict):
         raise DependencyParseError("Pipfile.lock root must be an object")

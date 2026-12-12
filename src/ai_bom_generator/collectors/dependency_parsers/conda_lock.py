@@ -44,7 +44,7 @@ def parse_conda_lock(
     try:
         text = payload.decode("utf-8")
         document = yaml.load(text, Loader=_conda_lock_loader(limits.max_conda_lock_yaml_depth))
-    except (UnicodeDecodeError, yaml.YAMLError, RecursionError) as exc:
+    except (ValueError, yaml.YAMLError, RecursionError) as exc:
         raise DependencyParseError("conda-lock file is not valid bounded UTF-8 YAML") from exc
 
     if not isinstance(document, dict):
