@@ -76,9 +76,15 @@ def parse_requirements(
         except InvalidRequirement:
             issues.append(DependencyParseIssue(location, "entry is not a valid PEP 508 requirement"))
             continue
-        if parsed.url and urlsplit(parsed.url).scheme.lower() in {"", "file"}:
-            issues.append(DependencyParseIssue(location, "local direct reference is not collected"))
-            continue
+        if parsed.url:
+            try:
+                scheme = urlsplit(parsed.url).scheme.lower()
+            except ValueError:
+                issues.append(DependencyParseIssue(location, "direct reference URL is invalid"))
+                continue
+            if scheme in {"", "file"}:
+                issues.append(DependencyParseIssue(location, "local direct reference is not collected"))
+                continue
 
         version = _exact_pinned_version(parsed)
         marker = str(parsed.marker) if parsed.marker is not None else None

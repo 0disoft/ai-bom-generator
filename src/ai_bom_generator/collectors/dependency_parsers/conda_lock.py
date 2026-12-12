@@ -96,7 +96,12 @@ def parse_conda_lock(
                 DependencyParseIssue(f"{location}.platform", "package platform is not declared in metadata")
             )
             continue
-        if not _is_remote_dependency_locator(locator):
+        try:
+            remote = _is_remote_dependency_locator(locator)
+        except ValueError:
+            issues.append(DependencyParseIssue(f"{location}.url", "package URL is invalid"))
+            continue
+        if not remote:
             issues.append(
                 DependencyParseIssue(f"{location}.url", "local or relative package URL is not collected")
             )
@@ -198,6 +203,10 @@ def _conda_lock_channels(
         if not isinstance(raw_channel, str) or not raw_channel.strip():
             raise DependencyParseError(f"conda-lock metadata channel[{index}] is invalid")
         normalized = raw_channel.strip().rstrip("/")
+        try:
+            urlsplit(normalized)
+        except ValueError as exc:
+            raise DependencyParseError(f"conda-lock metadata channel[{index}] is invalid") from exc
         channels.append((normalized, redactor.redact_text(normalized)))
     return tuple(channels)
 

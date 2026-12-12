@@ -118,7 +118,11 @@ def _uv_source(
                 )
                 return DependencySourceEvidence(source_type=key)
             locator = redactor.redact_text(value)
-            revision = source_revision(value) if key == "git" else None
+            try:
+                revision = source_revision(value) if key == "git" else None
+            except ValueError:
+                issues.append(DependencyParseIssue(f"{location}.source.{key}", "Git locator is invalid"))
+                return DependencySourceEvidence(source_type=key)
             return DependencySourceEvidence(
                 source_type=key,
                 locator=locator,

@@ -292,7 +292,11 @@ def _package_source(
                 issues.append(DependencyParseIssue(f"{location}.editable", "editable flag is invalid"))
                 editable = False
             return DependencySourceEvidence(source_type="editable" if editable else "path", locator=locator)
-        scheme = urlsplit(value.strip()).scheme.lower()
+        try:
+            scheme = urlsplit(value.strip()).scheme.lower()
+        except ValueError:
+            issues.append(DependencyParseIssue(f"{location}.{key}", "source locator is invalid"))
+            return DependencySourceEvidence(source_type=key)
         return DependencySourceEvidence(
             source_type="url" if scheme in {"http", "https"} else "file",
             locator=locator,
