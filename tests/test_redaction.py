@@ -50,6 +50,18 @@ class RedactionTests(unittest.TestCase):
         public = "token_count=42 version=2 monkey=demo"
         self.assertEqual(strict.redact_text(public), public)
 
+    def test_github_prefixes_in_urls_and_error_reports(self) -> None:
+        strict = Redactor("strict")
+        for prefix in ("ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "ghp-"):
+            with self.subTest(prefix=prefix):
+                url = f"https://example.invalid/{prefix}public-example-label/model"
+                expected = "https://example.invalid/REDACTED/model"
+                self.assertEqual(strict.redact_text(url), expected)
+                self.assertEqual(build_error_report(InvalidInputError(url), strict)["error"], {
+                    "code": "INVALID_INPUT", "stage": "input", "message": expected,
+                })
+                self.assertEqual(Redactor("off").redact_text(url), url)
+
     def test_strict_redaction_masks_provider_token_shapes(self) -> None:
         redactor = Redactor("strict")
         value = (

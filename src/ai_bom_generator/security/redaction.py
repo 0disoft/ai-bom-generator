@@ -31,7 +31,7 @@ SECRET_PATTERNS = [
     _URI_USERINFO,
     re.compile(rf"(?i)\b((?:{_ASSIGNMENT_KEYS})=)[^&\s]+"),
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----", re.DOTALL),
-    re.compile(r"(?i)\b(?:ghp|gho|github_pat|sk|sk-proj)-[A-Za-z0-9_\-]{12,}\b"),
+    re.compile(r"(?i)\b(?:(?:gh[pousr]|github_pat)_|(?:ghp|gho|github_pat|sk|sk-proj)-)[A-Za-z0-9_\-]{12,}\b"),
     re.compile(r"\bhf_[A-Za-z0-9]{20,}\b"),
     re.compile(r"\bya29\.[A-Za-z0-9_\-]{20,}\b"),
     re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
