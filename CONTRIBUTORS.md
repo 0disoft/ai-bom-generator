@@ -8,6 +8,7 @@
 
 ## dependabot\[bot\] · Bot
 
-**1 recognized contribution** · maintenance 1
+**2 recognized contributions** · maintenance 2
 
+- Proposed GitHub Actions updates for Python and uv setup, CodeQL analysis and PyPI publishing\. _Maintenance Steward_ in GitHub Actions workflows and composite action. [deps: bump the github\-actions group across 1 directory with 5 updates](https://github.com/0disoft/ai-bom-generator/pull/50)
 - Proposed updates to setuptools and the locked versions of packaging, PyYAML and Ruff\. _Maintenance Steward_ in Python build and development dependencies. [deps: bump the python\-dependencies group across 1 directory with 4 updates](https://github.com/0disoft/ai-bom-generator/pull/51)
