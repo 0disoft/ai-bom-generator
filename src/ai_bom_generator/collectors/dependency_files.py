@@ -9,9 +9,10 @@
 # /llmnav
 from __future__ import annotations
 
+from fnmatch import fnmatchcase
 import os
 from pathlib import Path
-from typing import Callable
+from typing import Callable, NamedTuple
 
 from ai_bom_generator.collectors.dependency_parsers import (
     DependencyFileLimitError,
@@ -38,24 +39,31 @@ MAX_CONDA_LOCK_YAML_DEPTH = 64
 MAX_PIPENV_SOURCES = 128
 MAX_PIPENV_JSON_DEPTH = 64
 
-_FORMAT_ALIASES = {
-    "pip": "requirements",
-    "requirement": "requirements",
-    "requirements": "requirements",
-    "requirements.txt": "requirements",
-    "conda-lock": "conda-lock",
-    "conda-lock.yml": "conda-lock",
-    "conda-lock.yaml": "conda-lock",
-    "poetry": "poetry",
-    "poetry-lock": "poetry",
-    "poetry.lock": "poetry",
-    "pipenv": "pipenv",
-    "pipfile-lock": "pipenv",
-    "pipfile.lock": "pipenv",
-    "uv": "uv",
-    "uv-lock": "uv",
-    "uv.lock": "uv",
+DependencyPayloadParser = Callable[[bytes, str, Redactor, ParserLimits], DependencyParseResult]
+
+
+class _DependencyFormat(NamedTuple):
+    parser: DependencyPayloadParser
+    aliases: tuple[str, ...]
+    filenames: tuple[str, ...]
+
+
+_FORMATS = {
+    "uv": _DependencyFormat(parse_uv_lock, ("uv-lock", "uv.lock"), ("uv.lock",)),
+    "poetry": _DependencyFormat(parse_poetry_lock, ("poetry-lock", "poetry.lock"), ("poetry.lock",)),
+    "pipenv": _DependencyFormat(parse_pipenv_lock, ("pipfile-lock", "pipfile.lock"), ("pipfile.lock",)),
+    "conda-lock": _DependencyFormat(
+        parse_conda_lock,
+        ("conda-lock.yml", "conda-lock.yaml"),
+        ("conda-lock.yml", "conda-lock.yaml", "*.conda-lock.yml", "*.conda-lock.yaml"),
+    ),
+    "requirements": _DependencyFormat(
+        parse_requirements,
+        ("pip", "requirement", "requirements.txt"),
+        ("requirements.lock", "requirements*.txt"),
+    ),
 }
+_FORMAT_ALIASES = {alias: name for name, spec in _FORMATS.items() for alias in (name, *spec.aliases)}
 
 
 def detect_dependency_format(relative_path: str, declared_type: object) -> str | None:
@@ -64,19 +72,10 @@ def detect_dependency_format(relative_path: str, declared_type: object) -> str |
             return None
         return _FORMAT_ALIASES.get(declared_type.strip().lower())
 
-    name = Path(relative_path).name.lower()
-    if name == "uv.lock":
-        return "uv"
-    if name == "poetry.lock":
-        return "poetry"
-    if name == "pipfile.lock":
-        return "pipenv"
-    if name in {"conda-lock.yml", "conda-lock.yaml"} or name.endswith(
-        (".conda-lock.yml", ".conda-lock.yaml")
-    ):
-        return "conda-lock"
-    if name == "requirements.lock" or (name.startswith("requirements") and name.endswith(".txt")):
-        return "requirements"
+    filename = Path(relative_path).name.lower()
+    for name, spec in _FORMATS.items():
+        if any(fnmatchcase(filename, pattern) for pattern in spec.filenames):
+            return name
     return None
 
 
@@ -87,10 +86,10 @@ def parse_dependency_file(
     redactor: Redactor,
 ) -> DependencyParseResult:
     payload = _read_bounded_snapshot(path)
-    parser = _DEPENDENCY_PARSERS.get(dependency_format)
-    if parser is None:
+    spec = _FORMATS.get(dependency_format)
+    if spec is None:
         raise DependencyParseError(f"Unsupported dependency format: {dependency_format}")
-    return parser(payload, relative_path, redactor, _parser_limits())
+    return spec.parser(payload, relative_path, redactor, _parser_limits())
 
 
 def _parser_limits() -> ParserLimits:
@@ -131,16 +130,6 @@ def _read_bounded_snapshot(path: Path) -> bytes:
         raise DependencyParseError("dependency file changed while it was being read")
     return payload
 
-
-DependencyPayloadParser = Callable[[bytes, str, Redactor, ParserLimits], DependencyParseResult]
-
-_DEPENDENCY_PARSERS: dict[str, DependencyPayloadParser] = {
-    "conda-lock": parse_conda_lock,
-    "poetry": parse_poetry_lock,
-    "pipenv": parse_pipenv_lock,
-    "uv": parse_uv_lock,
-    "requirements": parse_requirements,
-}
 
 __all__ = [
     "DependencyFileLimitError",
