@@ -4,18 +4,19 @@ Status: Maintained guide
 
 ## Operational Contract
 
-Configuration controls model directory selection, explicit metadata references,
-artifact include/exclude patterns, exporter format, output paths, and warning
-policy. Secrets are not required for MVP and environment-variable behavior is
-not a default contract.
+The caller supplies the model directory and output destinations. The
+[project config](../cli/configuration.md) controls selection, metadata,
+export format and warning policy. Graph configs (`"2"` and `"2.1"`) require
+bundle generation. Config `"1"` also supports individual file outputs.
 
-MVP config files use `aibom.toml` and AI-BOM config schema v1. When `--config`
-is omitted, the CLI discovers only `<model-directory>/aibom.toml`; it does not
-search parent directories or alternate filenames. The CLI validates schema
-version, section shape, artifact pattern types, warning-policy values, and known
-path fields before writing output files. Explicit CLI flags override config
-values, and explicit `--config` paths override discovery. The CLI does not read
-environment variables for config in MVP.
+The CLI discovers only `<model-directory>/aibom.toml`. An explicit `--config`
+selects the file instead. The loader validates the selected schema before
+applying command-line overrides. The CLI does not read model settings from
+environment variables. Normal generation requires no secrets.
+
+The composite Action maps inputs to CLI arguments, resolves runner paths
+against `GITHUB_WORKSPACE` and uses `RUNNER_TEMP` for its runtime, default
+bundle and optional review report. See [Action inputs](../github-action/inputs-and-outputs.md).
 
 ## Owners
 

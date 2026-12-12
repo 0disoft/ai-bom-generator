@@ -1,4 +1,4 @@
-# JSON Summary Contract v1
+# JSON Summary Contracts
 
 Status: Accepted contract
 
@@ -8,7 +8,15 @@ The JSON summary is the automation surface for local CLI and GitHub Action runs.
 It should let CI decide whether a run generated an artifact, produced warnings,
 or failed without scraping terminal prose.
 
-The executable schema lives at `schemas/aibom-summary-v1.schema.json`.
+Select the contract by output mode, independently of the input config.
+
+| Generation mode | Public schema |
+| --- | --- |
+| Portable bundle and default Action | [v3](../../schemas/aibom-summary-v3.schema.json) · [bundle details](#bundle-summary-v3) |
+| Legacy `--output-dir` | [v2](../../schemas/aibom-summary-v2.schema.json) |
+| Individual output files | [v1](../../schemas/aibom-summary-v1.schema.json) |
+
+The following fields describe the single-file v1 contract.
 
 ## Fields
 
@@ -60,7 +68,7 @@ their v1 semantics. Counts describe the shared collection exactly once.
 See `schemas/aibom-summary-v3.schema.json`. Generation reports success or
 imported. The policy decision is allowed, blocked or not-assessed. Matched
 warning codes explain blocking. With no coverage profile the coverage status
-is not-assessed. A profile requests one field per model and reports required,
+is not-assessed. A profile selects fields for each model and reports required,
 satisfied, unknown and conflicted counts. Redacted and unavailable evidence
 does not satisfy a requirement. Coverage is descriptive and independent of
 warning enforcement. The summary never infers regulatory compliance.

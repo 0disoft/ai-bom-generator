@@ -4,7 +4,7 @@ Status: Accepted contract
 
 ## Purpose
 
-This document defines the first usable shape of AI-BOM Generator.
+This specification covers the v1.9 release and supported legacy interfaces.
 
 AI-BOM Generator reads a local model project directory and creates a machine-readable
 bill of materials for AI artifacts. It focuses on evidence collection and exporter
@@ -20,9 +20,9 @@ mapping, not on proving that the evidence is complete or legally sufficient.
 A release bundle covers one or more explicitly identified model subjects.
 Its graph preserves typed declarations, observations and explicit lineage.
 Artifact selection, byte limits and dependency budgets apply to the whole
-collection. Config v2 generation requires a bundle. Config v1 also supports
+collection. Config v2 and v2.1 require a bundle. Config v1 also supports
 the existing single-file and directory contracts. A v1 Action defaults to
-a bundle and can select multiple formats. The sections describing MVP file
+a bundle and can select multiple formats. The sections describing single-model file
 outputs below apply to the legacy interface.
 
 Version 1.1 adds read-only analysis of collected bundles. Traversal follows
@@ -91,13 +91,13 @@ and format. These observations do not change release decisions.
 - Both `generate` and `check` support repeatable CLI warning selection via
   `--fail-on CODE`. Bundle reports use the contracts below.
 
-## MVP Input
+## Single-model inputs
 
 - A target model directory.
-- Optional explicit config file path. The approved MVP config filename and
-  schema are `aibom.toml` and config schema v1. When no explicit config path is
+- Optional explicit config file path. For legacy generation use config
+  schema v1. When no explicit config path is
   provided, the CLI discovers only `<model-directory>/aibom.toml`.
-- Model card or model metadata file when present. MVP discovers an in-root
+- Model card or model metadata file when present. The single-model collector discovers an in-root
   `MODEL_CARD.md` path by default. ADR 0007 permits opt-in extraction of
   allowlisted model card, config.json and selected artifact header fields.
 - Model artifact or checkpoint files selected by explicit patterns.
@@ -112,7 +112,7 @@ and format. These observations do not change release decisions.
   discovered or explicit config.
 - Git commit reference when the target project is a Git repository.
 
-## MVP Output
+## Legacy output files
 
 - A single BOM by default. The local CLI can explicitly select multiple
   formats with `--output-dir`. They share one collection, warning report,
@@ -136,12 +136,10 @@ and format. These observations do not change release decisions.
 
 ## Exporter Direction
 
-SPDX AI and CycloneDX ML-BOM are the candidate output families because they already
-model AI artifacts, datasets, configurations, and provenance-oriented metadata.
-CycloneDX JSON 1.7 is the approved first implemented exporter and must remain
-schema-validated. The `spdx-ai` exporter is an approved preview mapping to SPDX
-3.0.1 AI Profile terms with partial conformance only; it must not fabricate
-unavailable supplier, download, release-time, safety, metric, or sensitive-data
+CycloneDX JSON 1.7 is the schema-validated default. The
+[SPDX contract](../contracts/spdx-ai.md) distinguishes the partial AI
+preview from the opt-in Core/Software/AI mapping. Exporters must not invent
+unavailable supplier, download, release-time, safety, metric or sensitive-data
 metadata.
 
 ## Implemented Decisions
@@ -152,12 +150,12 @@ metadata.
 - CLI adapter: `argparse` is approved, with application and domain layers kept framework-independent.
 - Repository license: Apache-2.0 is approved.
 - Package metadata: `pyproject.toml` with setuptools build backend is approved.
-- Schema validation dependency: `jsonschema>=4.25,<5` is approved.
+- Schema validation uses `jsonschema>=4.25,<5` and `referencing>=0.35,<1`.
 - Python requirement parser dependency: `packaging>=24,<27` is approved.
 - YAML parser dependency: `pyyaml>=6.0.3,<7` is approved for bounded conda-lock
   v1 parsing through a restricted safe loader.
 - Project lockfile: `uv.lock` is approved.
-- Config filename and schema: `aibom.toml` plus config schema v1 is approved.
+- The [config loader](../contracts/config-v1.md) accepts schemas 1, 2 and 2.1.
   Automatic config discovery is limited to `<model-directory>/aibom.toml`.
 - First exporter: CycloneDX JSON 1.7 (`cyclonedx-json-1.7`) is implemented first and must stay schema-validated.
 - Second exporter: `spdx-ai` emits an SPDX 3.0.1 AI Profile preview with local

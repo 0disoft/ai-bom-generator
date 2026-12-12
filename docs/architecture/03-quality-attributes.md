@@ -13,7 +13,7 @@ exporter mappings, warning report, JSON summary, and validation fixtures.
   manifest generation identity are explicitly run-specific.
 - Honest warning behavior for missing or unsupported metadata.
 - Source traceability from BOM fields back to collected evidence where possible.
-- No mutation of caller-owned project files in MVP.
+- No mutation of caller-owned project files during evidence collection.
 - No private dataset contents, credentials, or model weights embedded in summaries or logs.
 - Clear separation between collected evidence and legal, security, or compliance conclusions.
 - Fixture-backed exporter mappings before standards compatibility is claimed.

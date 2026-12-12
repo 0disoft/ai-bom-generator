@@ -5,7 +5,7 @@ Status: Maintained guide
 ## Operational Contract
 
 CI must prove the CLI/action contract with docs checks, fixture tests, exporter
-validation once an exporter is selected, deterministic output checks, and
+validation, deterministic output checks, and
 permission review for the GitHub Action wrapper.
 
 ## Owners
@@ -23,7 +23,9 @@ are maintained in [maintainer policy](maintainer-policy.md).
 
 The repository CI workflow lives at `.github/workflows/ci.yml`.
 
-- Trigger: pull requests and pushes to `main`.
+- Runs on pull requests, pushes to `main`, manual dispatch and Mondays at
+  03:17 UTC. The Python 3.12 job checks bounded workloads on every run.
+  Manual and scheduled runs also measure the full workload set.
 - Runner: `ubuntu-latest`.
 - Package runtime matrix: Python 3.12, 3.13, and 3.14. The published composite
   Action intentionally provisions Python 3.12 as its managed runtime.
@@ -31,7 +33,7 @@ The repository CI workflow lives at `.github/workflows/ci.yml`.
   component median-runtime and traced-allocation regression gate once per CI
   workflow to avoid tripling the benchmark cost across the compatibility matrix.
 - Environment manager: `uv`, locked by `uv.lock`.
-- Action dependencies use exact semantic-version pins. The current values are
+- Action dependencies use full commit SHAs and version comments. The current values are
   owned by `.github/workflows/*.yml` and `action.yml`.
 - Permissions: `contents: read`.
 - Managed-runtime smoke: a clean `ubuntu-latest`, `macos-latest`, and
@@ -46,23 +48,24 @@ publishing is isolated in `.github/workflows/publish-pypi.yml`.
 `.github/workflows/clarissimi.yml` uses a read-only, advisory-by-default
 `pull_request` gate. On a push to `main`, the workflow matches new first-parent
 commits against merged PRs targeting `main`, excluding Clarissimi branches.
-Each match gets a separate review draft. To preview without publishing,
-dispatch on `main` with only `preview-from` set to the full SHA before the push.
-For promotion, supply only `draft-path` for an approved draft. The proposal
-jobs persist checkout credentials only for their scoped branch push and do
-not commit directly to `main`.
+Each match gets a separate review draft. The proposal jobs persist checkout
+credentials only for their scoped branch push. They never commit to `main`.
+The workflow uses the deterministic provider without a provider token.
+Set `CLARISSIMI_GATE_MODE=required` to fail the check without a matching
+maintainer decision. Blocking merges also requires a repository rule that
+requires this check.
 
-The workflow intentionally has no provider token. Its deterministic initial
-draft is only an inbox scaffold: a maintainer or delegated coding agent must
-replace or correct the assessment, change its approval status, and merge that
-draft before dispatching `promote-draft` with the exact checked-in draft path.
-After the advisory flow has been exercised, repository variable
-`CLARISSIMI_GATE_MODE=required` can make the existing decision job fail closed
-without renaming the check.
+To replay a merge without writing to GitHub, dispatch on `main` with
+`preview-from` set to the full SHA immediately before the merge. This
+replays the advisory check and validates a dry-run draft per matching PR.
 
-Repository-level smoke uses a documentation-only source pull request and
-closes the generated Clarissimi draft without promotion, so test-only
-assessment data never enters the contributor ledger.
+For a real contribution, review attribution and claims against the original
+diff. Keep the text in `claimEvidenceLinks` consistent with the assessment.
+Use the matching Clarissimi CLI's `approve-draft --draft PATH` to record the
+approval snapshot before merging. Dispatch with `draft-path` only, then
+review the proposed ledger and generated [contributors](../../CONTRIBUTORS.md).
+Merge one recognition proposal before generating the next so each proposal
+starts from the latest ledger.
 
 ## CodeQL Workflow
 
@@ -72,7 +75,7 @@ The repository CodeQL workflow lives at `.github/workflows/codeql.yml`.
   scan at `03:23 UTC` on Wednesday.
 - Runner: `ubuntu-latest`.
 - Language and build mode: Python with `build-mode: none`.
-- Action dependencies use exact semantic-version pins. The current values are
+- Action dependencies use full commit SHAs and version comments. The current values are
   owned by `.github/workflows/codeql.yml`.
 - Permissions: `contents: read` and `security-events: write` only.
 
@@ -107,13 +110,15 @@ The PyPI publish workflow lives at `.github/workflows/publish-pypi.yml`.
 - Runner: `ubuntu-latest`.
 - Runtime: Python 3.12.
 - Environment manager: `uv`, locked by `uv.lock`.
-- Action dependencies use exact semantic-version pins. The current values are
+- Action dependencies use full commit SHAs and version comments. The current values are
   owned by `.github/workflows/publish-pypi.yml`.
 - Permissions: `contents: read` and job-scoped `id-token: write`.
 - GitHub environment: `pypi`.
 
-The publish workflow rebuilds and re-runs the same local validation contract as
-CI before uploading distributions from `dist/`. It does not use PyPI API token
+The publish workflow repeats compilation, lint, tests, build, wheel and
+Action verification, CLI smoke and diff checks on Python 3.12 before
+uploading distributions from `dist/`. The multi-platform matrix and
+performance checks run in CI. It does not use PyPI API token
 secrets. Uploads require the PyPI project to have a trusted publisher configured
 for this repository, the `publish-pypi.yml` workflow, and the `pypi`
 environment.
@@ -130,6 +135,8 @@ existing GitHub-only tag (`0.1.0` or `0.1.1`).
 | check | Compile `src`, `tests`, and `scripts` with `python -m compileall`. |
 | lint | Run `ruff check src tests scripts`. |
 | test | Run `python -m unittest discover -s tests -v`. |
+| check | On Python 3.12, test Bun release tooling and check upstream SPDX compatibility and preview rejection. |
+| check | On Python 3.12, check component and workload budgets. Full measurements run on schedule or manual dispatch. |
 | check | Build source and wheel distributions with `uv build`, then verify the wheel and required synthetic sdist fixtures. |
 | check | Verify the wheel includes runtime schemas, the `ai-bom` console script entry point, and required runtime dependency metadata; installs into an isolated virtual environment without dependency resolution; renders `ai-bom --help` and `ai-bom --version`; and can run an installed-console-script fixture smoke with the locked validation dependencies. |
 | smoke | Verify the composite GitHub Action wrapper with clean, warning-only, fail-on-warning, stale-output, and manifest-gated output fixture cases. |

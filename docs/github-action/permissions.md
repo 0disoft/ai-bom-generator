@@ -20,11 +20,13 @@ default.
 - `contents: read` should be sufficient for normal generation.
 - No write permissions by default.
 - No package, release, issue, pull request, or security-event writes unless a future feature explicitly owns them.
-- No secrets required for MVP generation.
+- No secrets required for generation.
 - Do not rely on implicit access to `github.token` for generation behavior.
 - Do not log token, environment, or secret-shaped values from the runner.
-- The MVP wrapper writes BOM, warning, summary, and generation manifest files
-  only to explicit paths or `RUNNER_TEMP` defaults.
+- The wrapper writes bundles and optional review files under `RUNNER_TEMP`
+  by default. Explicit output paths and [uploads](artifact-upload.md) are
+  caller choices. The separate Clarissimi workflow's write permissions
+  are unrelated to running this composite Action.
 
 ## Review Requirements
 

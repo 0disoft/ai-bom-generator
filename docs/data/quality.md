@@ -34,10 +34,9 @@ standards-valid BOM and warning report from the same input project.
 - Lockfile formats differ by ecosystem.
 - SPDX and CycloneDX mapping details can drift.
 - Large artifact hashing can be expensive.
-- Fixed MVP artifact budgets may skip legitimate large local checkpoints until
-  configurable budgets are designed.
-- Mutable checkpoints can change while being hashed; MVP treats this as a
-  collector failure instead of retrying or emitting mixed evidence.
+- Artifact limits can skip large checkpoints. Review preflight warnings
+  and the [hard ceilings](../cli/artifact-overrides.md) before generation.
+- A checkpoint that changes during hashing causes collection to fail.
 - Warning noise can make important gaps easy to ignore.
 - Schema-valid output can still be semantically misleading if declared, observed, derived, and concluded fields are mixed.
 

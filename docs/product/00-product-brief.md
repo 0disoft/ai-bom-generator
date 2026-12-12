@@ -7,13 +7,14 @@ Status: Maintained guide
 AI-BOM Generator helps maintainers describe the ingredients of an AI model
 project in a machine-readable bill of materials.
 
-The first product promise is intentionally narrow: scan a single model project
-directory, collect explicit model, dataset, dependency, prompt, eval, and
-training-code references, compute stable artifact digests, and export a
-standards-backed BOM plus a missing-metadata report.
+A collection can describe one model or several related models in a local
+project. The CLI hashes selected artifacts, records declared inputs and
+exports one or more BOMs. A portable bundle keeps the graph, claims and
+observations needed to explain each release. Teams can compose bundles,
+compare releases and review policy decisions offline.
 
-The tool must make absence visible. A sparse project should produce warnings,
-not a fake complete provenance story.
+Missing evidence stays visible in warnings, coverage and unknown rule
+results. A successful integrity check alone does not approve a release.
 
 ## Source of Truth
 
@@ -23,7 +24,7 @@ not a fake complete provenance story.
 ## Required Decisions
 
 - Boundary: CLI and optional GitHub Action collect local project evidence and emit BOM artifacts.
-- Data ownership: Input model project files remain owned by the caller; the tool owns only generated BOM output and warning reports.
+- Data ownership: Callers control their source files, bundles, optional export caches and published reports.
 - Failure and recovery behavior: Missing optional metadata is a warning; unreadable required input, invalid config, digest mismatch, or unsupported exporter mapping is a failure.
 - Validation needed before merge: VALIDATION.md
 

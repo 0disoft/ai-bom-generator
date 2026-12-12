@@ -15,8 +15,9 @@ collector pipeline, exporter mappings, and GitHub Action wrapper.
 ## Approved Development Baseline
 
 - Boundary: Python 3.12 through 3.14, uv for the project lock and validation
-  environment, the `ai-bom` binary, CycloneDX JSON 1.7, and the partial
-  `spdx-ai` preview are recorded in the product spec and ADR 0003.
+  environment and the `ai-bom` command. See the [product specification](docs/product/02-spec.md)
+  for bundle generation, CycloneDX JSON 1.7, the partial `spdx-ai` preview
+  and the opt-in `spdx-json-3.0.1` mapping.
 - Data ownership: Development fixtures may use synthetic model projects only; do not commit private datasets, real credentials, or unreleased model artifacts.
 - Failure and recovery behavior: Tests should cover complete, sparse, invalid-config, missing-artifact, hash-failure, and exporter-failure cases before release.
 - Validation needed before merge: VALIDATION.md

@@ -11,10 +11,12 @@ problems belong in GitHub Private Vulnerability Reporting, following SECURITY.md
 If the maintainer is unavailable, pin a known-good exact release and retain a
 local copy of generated evidence. Do not assume an escalation service exists.
 
-Security fixes target the latest released compatible 0.x version. Older exact
+Security fixes target the latest released minor line, currently 1.9.x, as
+listed in [SECURITY.md](../../SECURITY.md). Older exact
 versions remain reproducible references, not separately maintained support lines.
 Breaking CLI, config, Action, or output changes require a documented versioning
-decision and migration notes. SPDX output remains a partial preview.
+decision and migration notes. The `spdx-ai` preview and the opt-in `spdx-json-3.0.1` mapping have
+[distinct compatibility requirements](../contracts/spdx-ai.md).
 
 ## Severity and first response
 
@@ -45,7 +47,8 @@ it does not remove already installed copies or reliably prevent explicit pins.
 Do not unpublish normal releases as a rollback mechanism.
 
 For the Action, first run exact-version external smoke on the chosen known-good
-target, verify package/release identity, then move mutable `v0` to that target
+target, verify package/release identity, then move the matching major tag
+(`v1` for a verified 1.x target)
 and run mutable-channel smoke. This does not publish a package. Consumers pinned
 to the bad exact version must explicitly change their pin. A forward fix is
 preferred when no tested prior target exists.
@@ -70,7 +73,7 @@ An unavailable registry blocks publication; it does not justify reusing a versio
 
 For a patch emitting incorrect digests: identify its exact release and failed
 fixture, stop promotion, select the last verified target, run exact external smoke,
-then roll back `v0` and verify mutable smoke. Warn exact-pin consumers and assess
+then roll back the matching major tag and verify it with a consumer run. Warn exact-pin consumers and assess
 PyPI yanking. Add the reproducer, fix the hash boundary, validate, and release a
 new patch. Retain the original release identity throughout. No database restore,
 hosted-service failover, or user-dataset backup is part of this procedure.

@@ -1,4 +1,4 @@
-# Output Manifest Contract v1
+# Output Manifest Contracts
 
 Status: Accepted contract
 
@@ -8,7 +8,15 @@ The output manifest is the commit marker for one generated output set. It lets
 local automation and the GitHub Action reject stale or interrupted output sets
 without guessing from filenames alone.
 
-The executable schema lives at `schemas/aibom-output-manifest-v1.schema.json`.
+Select the contract by output mode, independently of the input config.
+
+| Generation mode | Public schema |
+| --- | --- |
+| Portable bundle and default Action | [v3](../../schemas/aibom-output-manifest-v3.schema.json) · [bundle details](#portable-bundle-v3) |
+| Legacy `--output-dir` | [v2](../../schemas/aibom-output-manifest-v2.schema.json) |
+| Individual output files | [v1](../../schemas/aibom-output-manifest-v1.schema.json) |
+
+The following fields describe the single-file v1 contract.
 
 ## Fields
 

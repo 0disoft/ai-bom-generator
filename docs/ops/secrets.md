@@ -4,7 +4,7 @@ Status: Maintained guide
 
 ## Operational Contract
 
-MVP should not require secrets. Secret handling still matters because caller
+Local generation requires no secrets. Secret handling still matters because caller
 projects, config files, lockfiles, metadata files, Git remotes, and CI logs may
 contain private values that must not be copied into summaries or artifacts by
 default.

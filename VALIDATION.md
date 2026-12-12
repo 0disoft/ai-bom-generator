@@ -86,8 +86,8 @@ Known releases through `v0.2.0` predate repository-level enforcement and remain
 an explicit verifier exception. The external smoke check reads
 the dedicated `AI-BOM Release Smoke` workflow at the successful run's exact
 `headSha` and requires one exact `owner/repository@v<version>` Action reference.
-The separate mutable-channel workflow can remain on `@v0` without temporary
-release-verification rewrites.
+The separate `@v0` consumer run covers the legacy channel only. It cannot
+verify `@v1` or substitute for the exact-release check.
 PyPI project-root metadata establishes package identity, while the exact-version
 endpoint establishes the requested version and artifacts; a temporarily stale
 project-root `latest` value does not create a false release failure.

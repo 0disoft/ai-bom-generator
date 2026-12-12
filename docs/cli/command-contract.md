@@ -296,8 +296,7 @@ legacy exports require recollection. All commands accept `--json`.
 | `artifact.sha256` | `contains` | Verified SHA-256 observations per group, including implicit single-model selection. Optional origin must be `["observed"]`. Use verify with a model directory to rehash files. |
 | `model.unchanged` | `derived-from` | Compare direct base ID sets with the baseline. Missing prior links yield unknown. Omit origin. |
 
-To roll back, remove the analysis commands and Action inputs. The same
-collected directories remain usable with v1.0.
+To roll back, remove the analysis commands and Action inputs. Retain the original collected bundles and matching tool version.
 
 ## Version 1 commands
 
@@ -329,10 +328,11 @@ The individual output rules below apply to legacy generation.
 - Command list and flag ownership: `ai-bom --version` reports the installed package version, and `ai-bom generate` generates an AI-BOM from one model directory.
 - Exit-code taxonomy: numeric codes and warning-policy behavior are governed by
   [output and exit codes](output-and-exit-codes.md).
-- Machine-readable output contract: JSON summary must include output paths, warning counts, exporter, hash algorithm, and completeness status without embedding full source file contents.
-- Config precedence and default behavior: explicit CLI flags override config;
-  explicit `--config` paths override automatic config discovery; environment-variable
-  config is out of MVP until redaction and precedence are designed.
+- Use the [summary schema](../contracts/summary-v1.md) matching the
+  generation mode. Bundle summaries describe exports, coverage and policy
+  separately. Single-file summaries carry `completeness_status`.
+- Explicit flags override config. An explicit `--config` overrides discovery.
+  Environment variables do not supply model settings.
 - Runtime compatibility: Python 3.12 through 3.14.
 - CLI adapter boundary: `argparse` may own argument parsing and exit-code translation, but application and domain layers must not import it.
 
@@ -341,8 +341,14 @@ The individual output rules below apply to legacy generation.
 ```text
 ai-bom --version
 ai-bom completion <bash|powershell>
-ai-bom init <model-directory> [--output <new-config-path|->]
-ai-bom check <model-directory> [--json] [shared input options]
+ai-bom init <model-directory> [--v2 [--model-id ID | --multi-model]] [--output <new-config-path|->]
+ai-bom check <model-directory> [--json] [--explain] [shared input options]
+
+ai-bom generate <model-directory> --bundle <directory> [--format <format>]...
+  [--cache-dir <private-directory> [--refresh-cache]] [shared input options]
+ai-bom verify <bundle> [--model-directory <model-directory>]
+ai-bom review <bundle> [--baseline <bundle>] [--policy <rules.toml>] [--json]
+ai-bom report <bundle> --output <file> [--format html|markdown|junit]
 
 ai-bom generate <model-directory> --format <format> --format <format>
   [--format <format>] --output-dir <directory> [--error-report <path>]
@@ -368,7 +374,8 @@ ai-bom generate <model-directory>
 
 ### Configuration and preflight
 
-`init` prints TOML to stdout by default and for `--output -`. It checks only
+`init` prints TOML to stdout by default and for `--output -`. The default
+v1 starter checks only
 regular, non-symlink root entries named `MODEL_CARD.md`, `uv.lock`,
 `poetry.lock`, `Pipfile.lock`, `requirements.txt`, `requirements.lock`,
 `conda-lock.yml` and `conda-lock.yaml`. It reads no contents. The template
@@ -405,16 +412,15 @@ written to `summary.json` with no stdout copy. Warnings still follow the
 requested policy and exit 10 commits all outputs. See
 [summary v2](../contracts/summary-v1.md#directory-summary-v2) and
 [manifest v2](../contracts/output-manifest-v1.md#directory-manifest-v2).
-`check` and the GitHub Action continue to select one format per invocation.
+`check` and the legacy Action mode take one format. The Action accepts
+comma-separated formats in bundle mode.
 
 ### Single-format generation
 
-The exact binary name, flag names, accepted formats, and output filename defaults
-are implemented for the current MVP CLI. `cyclonedx-json-1.7` is the default
-format. `spdx-ai` emits an SPDX 3.0.1 AI Profile preview with partial
-conformance and local preview-schema validation. MVP prefers explicit output paths over
-silently writing into the target model directory. Generated output paths must
-resolve outside the target model directory and must not overlap each other.
+CycloneDX JSON 1.7 is the default. Choose `spdx-ai` for the partial
+AI preview or `spdx-json-3.0.1` with explicit document metadata for the
+[compatibility mapping](../contracts/spdx-ai.md). Supply explicit output paths outside
+the target model directory. Destinations must not overlap.
 Overlapping output paths include identical resolved paths and parent-child
 resolved paths.
 When `--error-report` is provided, hard failures atomically replace that path

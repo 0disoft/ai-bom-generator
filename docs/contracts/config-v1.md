@@ -1,20 +1,25 @@
-# Config Contract v1
+# Configuration schemas
 
-Status: Accepted for MVP runtime validation
+Status: Accepted contract
 
 ## Purpose
 
-This file defines the approved MVP config contract for explicit config files.
+Choose the schema that matches `schema_version` in the selected TOML file.
+The runtime uses copies under `src/ai_bom_generator/config/schema/` that
+must match these public schemas.
 
-The source contract schema lives at `schemas/aibom-config-v1.schema.json`.
-The packaged runtime copy lives at
-`src/ai_bom_generator/config/schema/aibom-config-v1.schema.json` and must stay
-byte-equivalent at the JSON object level.
+- [v1](../../schemas/aibom-config-v1.schema.json) covers the single-model
+  sections below and supports all three generation modes.
+- [v2](../../schemas/aibom-config-v2.schema.json) requires `models` and
+  supports [graph declarations](#graph-configuration-v2) and field coverage.
+- [v2.1](../../schemas/aibom-config-v2.1.schema.json) adds
+  [per-model sources and shard indexes](#per-model-sources-in-config-21).
+
+See [configuration and migration](../cli/configuration.md) for examples.
 
 ## Filename
 
-`aibom.toml` is the approved filename for explicit MVP config examples and
-fixtures. When `--config` is omitted, the CLI discovers only
+`aibom.toml` is the default config filename. When `--config` is omitted, the CLI discovers only
 `<model-directory>/aibom.toml`. It does not search parent directories, alternate
 filenames, or environment variables. If the target-root `aibom.toml` is absent,
 the CLI uses inline defaults and reports missing optional metadata as warnings.
@@ -157,8 +162,7 @@ back to `cyclonedx-json-1.7` when the config does not declare an output format.
 When `--warnings` is omitted, `[warning_policy].missing_metadata = "warn"` maps
 to the executable `allow` behavior and `"fail"` maps to the executable `fail`
 behavior. The CLI `--warnings` flag overrides this config value.
-Environment-variable config is out of MVP until redaction and precedence
-behavior are explicitly designed.
+The CLI does not read project settings from environment variables.
 
 ## Dependency Lockfiles
 
@@ -289,6 +293,11 @@ from = "tuned"
 type = "trained-on"
 to = "training_set"
 ```
+
+With one selected file per group, generating both `cyclonedx-json-1.7`
+and `spdx-ai` produces four exports. The example deliberately leaves the
+dataset license unspecified. Expect `MISSING_DATASET_LICENSE` until you
+supply a supported declaration backed by the source.
 
 Each reference in dependencies, datasets, prompts, evals and training has
 an ID and optional model owner. An owner implies a contains edge. Explicit

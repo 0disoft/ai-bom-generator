@@ -1,4 +1,4 @@
-# Warning Taxonomy v1 Draft
+# Warning taxonomy and report versions
 
 `ARTIFACT_TRAVERSAL_LIMIT_EXCEEDED` is a warning-severity artifact warning:
 directory enumeration exceeded the run-wide entry budget and no artifacts were
@@ -16,8 +16,10 @@ Status: Maintained guide
 Warnings are machine-readable evidence gaps. They must be precise enough for CI
 policy while staying small enough that users do not ignore them.
 
-The executable warning-report schema lives at
-`schemas/aibom-warning-report-v1.schema.json`.
+Legacy outputs use [warning report v1](../../schemas/aibom-warning-report-v1.schema.json).
+Bundles use [warning report v2](../../schemas/aibom-warning-report-v2.schema.json)
+in `reports/warnings.json`. Match each `warning_id` against
+`reports/summary.json` → `matched_warning_ids` to identify policy matches.
 
 ## Warning Shape
 
@@ -30,7 +32,7 @@ The executable warning-report schema lives at
 - `message`
 - `remediation`
 
-## Candidate Categories
+## Categories
 
 - Missing model metadata.
 - Missing model artifact selection or matched artifact.
@@ -56,9 +58,9 @@ that should cause exit 10. `check --json` groups counts in `warnings_by_code`.
 | `EMPTY_MODEL_METADATA` | `[model]` exists without scalar metadata. | CLI empty model metadata warning test |
 | `MISSING_ARTIFACT_SELECTION` | No artifact include patterns were declared and discovery was not enabled. | `sparse-project` CLI tests |
 | `MISSING_ARTIFACT` | Include pattern or enabled discovery matched no artifact. | `missing-artifact` and artifact discovery CLI tests |
-| `ARTIFACT_MATCH_LIMIT_EXCEEDED` | Include pattern matched more candidate paths than the fixed MVP budget allows. | CLI artifact budget tests |
-| `ARTIFACT_SIZE_LIMIT_EXCEEDED` | Selected artifact exceeded the fixed MVP single-file byte budget. | CLI artifact budget tests |
-| `ARTIFACT_TOTAL_SIZE_LIMIT_EXCEEDED` | Selected artifact would exceed the fixed MVP total artifact byte budget. | CLI artifact budget tests |
+| `ARTIFACT_MATCH_LIMIT_EXCEEDED` | Include pattern matched more candidate paths than the configured match limit allows. | CLI artifact budget tests |
+| `ARTIFACT_SIZE_LIMIT_EXCEEDED` | Selected artifact exceeded the active single-file byte limit. | CLI artifact budget tests |
+| `ARTIFACT_TOTAL_SIZE_LIMIT_EXCEEDED` | Selected artifact would exceed the active total artifact byte limit. | CLI artifact budget tests |
 | `UNSUPPORTED_DEPENDENCY_FORMAT` | Explicit dependency file uses a format that is not supported for package parsing. | CLI dependency format warning test |
 | `DEPENDENCY_PARSE_FAILED` | Supported dependency file is unreadable or invalid as its declared UTF-8, JSON, TOML, or bounded YAML format. | CLI invalid uv.lock plus Poetry, Pipenv, and conda-lock parser tests |
 | `DEPENDENCY_PARSE_PARTIAL` | Supported dependency file contains skipped directives or malformed entries while retaining valid packages. | CLI malformed requirements plus Poetry, Pipenv, and conda-lock parser tests |
@@ -86,8 +88,8 @@ that should cause exit 10. `check --json` groups counts in `warnings_by_code`.
 
 ## Severity
 
-MVP should start with `warning` and `error`. More severities should wait until
-fixtures prove they are useful.
+Both report schemas accept `warning` and `error`. Use the command exit code
+for the enforcement result.
 
 ## Review Blockers
 

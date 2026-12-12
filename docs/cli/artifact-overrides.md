@@ -4,12 +4,14 @@ Status: Accepted
 
 Discovery remains opt-in. `--discover-artifacts` enables default patterns and
 `--no-discover-artifacts` disables them; explicit include patterns remain active.
-Omitting both flags preserves `[artifacts].discovery` or its default of false.
+Omitting both flags preserves the configured `discovery` value (default
+`false`). Use `[artifacts]` in v1 and `[selection]` in v2 or v2.1. The
+corresponding limit tables are `[artifacts.limits]` and `[selection.limits]`.
 
 Valid CLI values override valid config values, then fixed defaults apply.
 Invalid selected config is rejected before CLI overrides are applied.
 
-| Config under `[artifacts.limits]` | CLI flag | Default and hard ceiling |
+| Limit key | CLI flag | Default and hard ceiling |
 | --- | --- | --- |
 | `matches_per_pattern` | `--max-artifact-matches` | 256 |
 | `single_file_bytes` | `--max-artifact-bytes` | 17179869184 |
@@ -24,9 +26,7 @@ affected artifact. Traversal overflow discards all artifact matches. Warnings
 participate in the existing fail-on-warning policy.
 
 The composite Action consumes these config fields through the normal loader.
-No new Action inputs or permissions are added. Config schema v1 gains an optional
-`artifacts.limits` object; older generators reject it rather than silently ignoring
-limits, so using these fields requires the release that introduces them.
+Use the table for your config version. No separate Action input is needed.
 
 This decision resolves #29. Overrides only narrow bounded collection; they do
 not authorize automatic dependency discovery, network access, or hidden caching.

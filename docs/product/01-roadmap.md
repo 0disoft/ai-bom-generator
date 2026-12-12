@@ -12,74 +12,80 @@ later exporter and CI integrations.
 - Product decision: Build collector and exporter confidence before adding broad framework support.
 - Related ADR: docs/adr/0001-initial-architecture-boundaries.md
 
-## v1.0.0 development
+## Current release
 
-The local graph, portable bundle, migration commands, subject-scoped exports
-and directory review are implemented in the development tree.
+[v1.9.0](../releases/v1.9.0.md) is the first public 1.x release after
+v0.8.2. It includes the development milestones from v0.9 through v1.9.
+These milestones group related work and do not each identify an installable
+release. See the [changelog](../../CHANGELOG.md) for published versions.
 
-## v1.1.0 development
+Generate `cyclonedx-json-1.7` by default, select `spdx-json-3.0.1` for
+the explicit Core/Software/AI mapping, or choose the partial `spdx-ai`
+preview. The [CLI](../cli/command-contract.md) and
+[Action](../github-action/inputs-and-outputs.md) share the bundle contract.
+
+## Included 1.x milestones
+
+### v1.0.0
+
+Collect a local evidence graph, migrate older configs and output sets,
+export per model and review the resulting portable bundle.
+
+### v1.1.0
 
 Read verified collected bundles for lineage, reverse impact, detailed changes
 and direct relationship policies.
 
-## v1.2.0 development
+### v1.2.0
 
 Reuse unchanged projections by subject and format. Compose independently
 collected model bundles into a verified release, retaining explicit links
 and blocking incompatible snapshots. Incremental work stays local.
 
-## v1.3.0 development
+### v1.3.0
 
 Generate model-aware v2 starters, explain selection before hashing and
 share ownership and metadata comparisons across collection and publication.
 
-## v1.4.0 development
+### v1.4.0
 
 Collect model-specific metadata, check Safetensors shard sets against
 declared ownership and explain field coverage by subject.
 
-## v1.5.0 development
+### v1.5.0
 
 Verify each collected input once per release review, reuse graph indexes
 and share component fingerprints across model projections.
 
-## v1.6.0 development
+### v1.6.0
 
 Compose independently named collections from explicit sources or a local
 plan. Preview replacements, pin source evidence and record optional
 provenance for namespaced and deliberately shared components.
 
-## v1.7.0 development
+### v1.7.0
 
 Attribute detailed changes to affected models. Evaluate bounded path
 policies with per-rule unknown handling and explain decisions from verified
 evidence. Preserve the direct v1 policy contract.
 
-## v1.8.0 development
+### v1.8.0
 
 Review verified releases offline in HTML, Markdown and JUnit. Summarize
 affected models and policy decisions in Actions and inspect field retention
 in each exported BOM.
 
-## v1.9.0 development
+### v1.9.0
 
 Recollect trusted local inputs, compare normalized evidence and bind a
 detached statement to the verified manifest. Maintain prior bundle fixtures
 and check installed schemas against the public contracts.
 
-## Current Status
+## Earlier work
 
-- Releases through v0.8.2 include the local CLI, composite GitHub Action,
-  CycloneDX JSON 1.7 (`cyclonedx-json-1.7`), partial `spdx-ai` preview, opt-in `spdx-json-3.0.1`
-  and bounded parsing for the dependency formats named below.
-- v0.9.0 covers output safety and internal maintenance. v0.10.0 adds local
-  onboarding and selective warning policies.
-- There is no approved post-v0.6 dependency format or hosted-service expansion.
-  Maintainers may continue invariant testing, compatibility fixtures, release
-  automation, and documentation synchronization without expanding public
-  collection behavior.
-- Items under Deferred, or decisions marked Proposed or Deferred in ADR 0003,
-  still require an explicit product decision before implementation.
+The phases below describe the original scope and its evolution. New
+dependency formats, hosted services and deferred items still require an
+explicit product decision.
 
 ## Phase 0: Contract Baseline
 
@@ -103,8 +109,8 @@ and check installed schemas against the public contracts.
 ## Phase 2: CI Integration
 
 - Add GitHub Action wrapper around the CLI.
-- Validate clean, warning-only, and fail-on-missing action modes.
-- Defer artifact upload examples until upload behavior is explicitly designed.
+- Validate clean, warning-only and policy-blocked generation.
+- Leave [artifact uploads](../github-action/artifact-upload.md) to the caller.
 
 ## Phase 3: Exporter Expansion
 

@@ -17,88 +17,90 @@ behavior stay comparable.
 
 ## Inputs
 
-- `report-format`: optional `html`, `markdown` or `junit` in bundle mode. No upload is performed.
+Use [action.yml](../../action.yml) as the executable contract. Paths supplied
+by the caller resolve from `GITHUB_WORKSPACE` unless noted otherwise.
 
-- `policy` — optional local TOML rule path in bundle mode, relative to the workspace or absolute.
-- `fail-on-unknown` — default `false`. Set to `true` with a policy to block insufficient evidence.
+- `model-directory` selects the model project and is required.
+- `config` selects an explicit TOML file. Leave it empty to discover
+  `aibom.toml` at the model root.
+- `format` accepts `cyclonedx-json-1.7`, `spdx-ai` (partial preview) and
+  `spdx-json-3.0.1` (requires [document metadata](../contracts/spdx-ai.md)).
+  Separate formats with commas in bundle mode. Omit to use config or CLI defaults.
+- `warnings` overrides the configured warning policy with `allow` or `fail`.
+- `redaction` defaults to `strict`. Reserve `off` for controlled private debugging.
 
-- `bundle` — defaults to `auto`, a fresh runner directory. Supply a workspace-relative or absolute directory for a portable bundle. Explicit legacy file paths select compatibility mode with auto. Use comma-separated formats and a directory baseline in bundle mode.
+### Choose the output mode
 
-The `format` input also accepts `spdx-json-3.0.1`; supply explicit authorship
-and creation time through the caller's `aibom.toml` as described in
-[the SPDX contract](../contracts/spdx-ai.md). The Action adds no new input;
-the timestamp CLI override is available when invoking the CLI directly.
+- `bundle` defaults to `auto`. This creates a fresh directory under
+  `RUNNER_TEMP` unless you provide a legacy destination. You can also select
+  a distinct bundle directory outside the model tree.
+- `output` sets the legacy BOM path.
+- `warning-report` sets the legacy warning JSON path.
+- `summary` sets the legacy summary JSON path.
+- `manifest` sets the legacy generation manifest path.
 
-- `model-directory`: required path to the model project directory.
-- `baseline`: optional local BOM of the same format. Relative paths start at
-  GITHUB_WORKSPACE. Keep this file distinct from every generated destination.
-- `fail-on-change`: comma-separated policies from the CLI diff contract.
-  Requires a baseline. A match returns 10 after generation.
-- `config`: optional config path. Empty means the action omits `--config`, so
-  the CLI may discover `<model-directory>/aibom.toml`.
-- `format`: selected exporter. The Action wrapper must mirror the CLI's accepted
-  values: `cyclonedx-json-1.7` and the partial `spdx-ai` preview.
-- `output`: output path for generated BOM. Empty defaults under `RUNNER_TEMP`.
-- `warning-report`: output path for warning report. Empty defaults under
-  `RUNNER_TEMP`.
-- `summary`: output path for JSON summary. Empty defaults under `RUNNER_TEMP`.
-- `manifest`: output path for the generation manifest. Empty defaults under
-  `RUNNER_TEMP`.
-- `error-report`: output path for the optional hard-failure report. Empty
-  defaults under the same run-unique `RUNNER_TEMP` directory.
-  Explicit relative output and report paths resolve from `GITHUB_WORKSPACE`.
-- `warnings`: warning policy. The Action wrapper must mirror the CLI's accepted
-  values: `allow` and `fail`.
-- `redaction`: redaction mode. The Action wrapper must mirror the CLI's accepted
-  values: `strict` and `off`. The explicit `off` value permits unredacted
-  generated artifacts and is intended only for controlled local debugging.
+Setting any of those four file paths with `bundle: auto` selects compatibility
+mode. Omitted destinations then use run-specific temporary paths.
+Do not combine those inputs with an explicit bundle directory.
 
-Artifact upload is owned by an explicit caller step; see [upload guide](artifact-upload.md).
-The wrapper never uploads automatically or changes CLI semantics.
+- `error-report` requests separate generation failure diagnostics. It does
+  not switch modes. Only the legacy wrapper reserves a default error path.
+
+### Compare and review
+
+- `baseline` takes a separate local bundle directory in bundle mode or a
+  same-format BOM file in legacy mode. Do not overlap inputs and outputs.
+- `fail-on-change` takes comma-separated change policies and requires a
+  baseline. Detailed event policies require a bundle.
+- `policy` selects a local TOML evidence rules file for a collected bundle.
+- `fail-on-unknown` defaults to `false`. Set it to `true` with a policy to
+  block when there is insufficient evidence.
+- `report-format` requests an offline `html`, `markdown` or `junit` report
+  in bundle mode. [Upload](artifact-upload.md) is a separate caller step.
 
 ## Outputs
 
-- `report-path`: absolute runner-local review file when requested, including for blocked releases.
+- `exit-code` gives the final process result. A policy block (10) can leave valid outputs.
+  A hard failure may expose only the exit code. The wrapper writes multiline
+  `GITHUB_OUTPUT` entries so path values remain data.
 
-- `evidence-policy-status` — optional rule decision of allowed, unknown, blocked or failed.
+### Generation and comparison
 
-- `bundle-path` — verified directory, suitable for uploading as one artifact.
-- `evidence-id` — canonical graph, claims and observations digest.
-- `bom-paths` — JSON list with subject, format and absolute path per export.
-- `policy-decision` — generation warning decision, separate from baseline comparison.
+- `manifest-path` locates the manifest for the output set.
+- `summary-path` locates the machine-readable generation summary.
+- `warning-report-path` locates individual findings.
+- `bom-path` locates a single export. For multiple exports, use `bom-paths`.
+- `format` identifies the exporter for a single BOM.
+- `status` records generation. In bundle mode it is the summary's
+  `generation` field and can be `success` even if review blocks.
+- `warning-count` gives the total findings, including on successful runs.
+- `comparison-status` describes the requested baseline comparison.
+- `change-count` gives the number of changes on a completed comparison.
 
-- `bom-path`
-- `warning-report-path`
-- `summary-path`
-- `manifest-path`
-- `error-report-path`
-- `error-code`: stable code from a schema-checked current-run failure report.
-- `error-stage`: stage from a schema-checked current-run failure report.
-- `warning-count`
-- `status`: JSON summary run status, such as `success`, `success-with-warnings`,
-  or `failed`.
-- `completeness-status`: JSON summary evidence completeness status, such as
-  `complete`, `partial`, or `empty`.
-- `format`
-- `comparison-status`: unchanged, changed, blocked or failed when comparing.
-- `change-count`: total changes on a completed comparison.
-- `exit-code`
+### Bundle only
 
-The wrapper writes GitHub outputs with the multiline `GITHUB_OUTPUT` form so
-path-like values remain output data even when they contain line breaks.
-The wrapper publishes summary-derived outputs only after the generation manifest
-exists and its path, size, and SHA-256 entries match the BOM, warning-report,
-and summary files from the same run.
-Failure-derived outputs are published only when the error report has
-`schema_version` `ai-bom-error-report/v1`, status `failed`, and an `exit_code`
-matching the CLI process status.
-Use dedicated output paths outside the model tree. The wrapper validates all
-five destinations before cleanup. Unsafe paths stop generation with exit code
-20 and only `exit-code` is published. After validation, existing output files
-are removed even if generation subsequently fails.
-If any requested stale output cannot be removed before invocation, the wrapper
-returns exit code 70 without invoking the CLI or accepting that stale file as
-current-run evidence.
+- `bundle-path` locates the verified directory.
+- `evidence-id` identifies the normalized evidence.
+- `bom-paths` contains JSON records with `subject`, `format` and an absolute `path`.
+- `policy-decision` reports generation warning enforcement.
+- `evidence-policy-status` reports the optional rule evaluation
+  (`allowed`, `unknown` or `blocked`).
+- `report-path` points to the requested runner-local review file, including
+  when review completes with a policy block.
+
+### Legacy files only
+
+- `completeness-status` comes from the single-file summary. Bundles use
+  [coverage](../contracts/summary-v1.md#bundle-summary-v3) and model-specific
+  evidence. An empty output here does not mean a model is incomplete.
+- `error-report-path` is the reserved diagnostic path.
+- `error-code` identifies the failure in a current, schema-checked error report.
+- `error-stage` identifies the stage from that same report. Both fields
+  require the failed status and an exit code matching the process.
+
+The legacy wrapper validates all five destinations before removing stale
+files. Unsafe paths return 20. Failed cleanup returns 70. Summary-derived
+values require matching manifest paths, file sizes and SHA-256 digests.
 
 ## Review Blockers
 

@@ -14,7 +14,33 @@ collect. It must make explicit references easy and avoid broad hidden discovery.
 - Command contract: docs/cli/command-contract.md
 - Related ADR: docs/adr/0001-initial-architecture-boundaries.md
 
-## Draft Config Responsibilities
+## Select a schema
+
+The generator version and TOML schema version are independent. Use a string
+for `schema_version`. All three versions support a portable bundle.
+
+| Schema | When to use it | Starter |
+| --- | --- | --- |
+| `"1"` | One model, including legacy output files | `ai-bom init ./model` |
+| `"2"` | Model IDs, ownership, relationships and coverage | `ai-bom init ./model --v2` |
+| `"2.1"` | Per-model metadata sources and shard indexes | Extend a v2 starter using the [2.1 contract](../contracts/config-v1.md#per-model-sources-in-config-21) |
+
+For graph configs use `--bundle`. Preview a starter on stdout before saving
+it. For an existing v1 project keep the original file for rollback and
+create a separate config in the model root.
+
+```bash
+ai-bom migrate config ./model/aibom.toml --output ./model/release.toml
+ai-bom check ./model --config ./model/release.toml --explain
+ai-bom generate ./model --config ./model/release.toml --bundle ./release.aibom
+ai-bom verify ./release.aibom --model-directory ./model
+```
+
+Review the migration's unassigned references before publishing. Choose
+a fresh output directory outside the model tree. For multiple models,
+inspect the ownership suggested by `ai-bom init ./model --v2 --multi-model`.
+
+## Configuration responsibilities
 
 - Declare model metadata and a model-card path without copying model-card
   contents into generated output.
@@ -31,19 +57,13 @@ collect. It must make explicit references easy and avoid broad hidden discovery.
 ## Precedence
 
 Explicit CLI flags override discovered or explicit config values. Explicit
-`--config` paths override automatic config discovery. Environment variables are
-out of MVP and should not be added until secret-redaction behavior and
-precedence are designed. ADR 0005 rejects environment configuration, parent
-search, and alternate automatic filenames for the supported CLI.
+`--config` paths override automatic config discovery. The CLI reads no project settings from environment variables.
+Only `<model-directory>/aibom.toml` is discovered automatically.
 
 ## Config v1
 
-`aibom.toml` is the approved MVP filename because it is local and keeps
-configuration separate from model-card prose. When `--config` is omitted, the
-CLI checks only `<model-directory>/aibom.toml`. It does not search parent
-directories, alternate filenames, or environment variables. If the target-root
-`aibom.toml` does not exist, the CLI uses inline defaults and reports missing
-optional metadata as warnings.
+Without an explicit or discovered config the CLI uses inline defaults
+and reports missing optional metadata as warnings.
 
 Config schema v1 covers output format, warning policy, model metadata pointers,
 artifact include and exclude patterns, artifact discovery opt-in, dependency
@@ -76,11 +96,11 @@ bounded defaults for common model artifact extensions: `.safetensors`, `.gguf`,
 `.bin`, `.pt`, `.pth`, `.ckpt`, and `.onnx`. It excludes hidden, cache,
 dependency, virtualenv, build, and Git metadata paths before hashing.
 
-Artifact budget defaults and hard ceilings are:
-256 candidate paths per include pattern after excludes, 16 GiB per artifact,
-and 25 GiB total selected artifact bytes per run. A budget hit is reported in
-the warning report and JSON summary, and the over-budget pattern or artifact is
-skipped.
+The [default collection ceilings](artifact-overrides.md) are 100,000 visited
+entries, 256 candidates per pattern after exclusions, 16 GiB per artifact
+and 25 GiB total per run. You can lower the limits. Traversal overflow
+discards all matches. A count overflow discards the pattern and a size
+overflow skips the affected file.
 
 Dependency parsing supports explicitly selected `uv.lock`, Poetry 2.x
 `poetry.lock`, Pipenv `Pipfile.lock` specification 6, requirements files, and

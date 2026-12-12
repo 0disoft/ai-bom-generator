@@ -18,7 +18,7 @@ auditing, hosted registry behavior, and model serving.
 ## Review Blockers
 
 - A change treats generated BOM output as proof of complete provenance.
-- A change mutates caller-owned project files in MVP.
+- A change mutates caller-owned project files during evidence collection.
 - A change adds implicit network access or hosted behavior.
 - A change weakens validation or hides skipped checks.
 - A change lacks failure, recovery, security, performance, or test evidence where relevant.

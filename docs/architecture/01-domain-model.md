@@ -25,7 +25,11 @@ observed files, derived hashes, missing metadata warnings, and generated output.
 - Dataset reference: declared source, version, license, or provenance pointer; not dataset contents.
 - Prompt reference: declared prompt template or prompt artifact pointer.
 - Eval reference: declared evaluation dataset, run, metric, or artifact pointer.
-- Normalized evidence: internal representation used by exporters.
+- Subject: a model with a stable ID, owned artifact groups and typed relationships.
+- Claims and observations: sourced values and measured evidence retained in the
+  [bundle](../contracts/output-manifest-v1.md#portable-bundle-v3).
+- Evidence ID: identity of normalized evidence, separate from a manifest digest.
+- Projection: one subject's representation in a selected export format.
 - BOM artifact: generated standards-backed output.
 - Warning report: missing, ambiguous, unsupported, or incomplete metadata.
 

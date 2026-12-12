@@ -22,9 +22,14 @@ review, model registry operations, or model serving.
    and discovers supported metadata files.
 3. Collectors produce normalized evidence with source context.
 4. Artifact hashing records deterministic digests for selected model files.
-5. Exporter maps normalized evidence to the selected BOM format.
-6. Reporter writes the BOM, warnings, and machine-readable summary.
-7. Invalid required input or invalid exporter output fails the run; missing optional metadata is reported as warnings.
+5. Exporters project the evidence into the requested formats per subject.
+6. Bundle generation writes evidence, exports and reports, with a manifest
+   as the commit marker. Config v1 also supports legacy file sets.
+7. Review can verify, compare and evaluate stored evidence offline. Rehashing
+   original artifacts requires a model directory. Recollection also needs
+   an explicit config. Signing and signer trust remain external.
+
+See [runtime flow](02-runtime-flow.md) for branch-specific behavior.
 
 ## Quality Attributes
 

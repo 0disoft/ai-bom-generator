@@ -8,18 +8,18 @@ Release policy must cover CLI package publishing, GitHub Action tag behavior,
 documentation updates, exporter compatibility, fixture evidence, and how users
 are told about warning or output contract changes.
 
-Public release should wait until the repository has an Apache-2.0 LICENSE file,
-security policy, complete and sparse fixtures, secret-redaction fixtures,
-exporter validation, README non-goal language, and a rollback path for the
-CLI/action contract.
+Before publishing, check the license, security policy, complete and sparse
+fixtures, redaction fixtures, exporter validation and rollback instructions.
+Keep the product's scope and limitations visible in the project overview.
 
 The first public MVP release is `v0.1.0`. Releases through `v0.2.0` predate
 GitHub's repository-level immutable-release enforcement and are preserved by
 project policy. Repository-level enforcement is now enabled, so releases after
 `v0.2.0` must report `isImmutable: true` and receive GitHub's tag, asset, and
 attestation protections. Exact semver tags may be used directly as GitHub Action
-refs. The mutable `v0` action tag may point
-to the latest compatible 0.x action release after external smoke verification.
+refs. For 1.x consumers, `@v1` tracks a verified compatible release. Never
+move `@v0` across the major boundary. The [v1.9.0 notes](../releases/v1.9.0.md)
+cover migration from the previous public 0.x release.
 GitHub Marketplace registration remains a separate publication step. Generated
 artifact upload is caller-owned and opt-in under the Action upload guide.
 
@@ -73,7 +73,7 @@ publishing. Before an upload, the maintainer must:
 - publish from a new immutable semver tag and mark rollback guidance in the GitHub Release
   notes if the package is broken.
 
-The prepared publish workflow is `.github/workflows/publish-pypi.yml`. It runs
+The publish workflow is `.github/workflows/publish-pypi.yml`. It runs
 on strict `vMAJOR.MINOR.PATCH` tags and manual dispatch for an existing tag,
 uses the GitHub `pypi` environment, requests job-scoped `id-token: write`, and
 publishes with PyPI Trusted Publishing. The workflow rebuilds distributions and
@@ -90,7 +90,7 @@ After a package release, verify the registry, GitHub Release, publish workflow,
 external action smoke, and installed console script from the repository root:
 
 ```powershell
-$env:RELEASE_VERSION = "0.7.0"
+$env:RELEASE_VERSION = "1.9.0"
 $env:PUBLISH_RUN_ID = "<successful-publish-run-id>"
 $env:SMOKE_RUN_ID = "<successful-exact-version-action-smoke-run-id>"
 uv run --python 3.12 python scripts/verify_release.py --version $env:RELEASE_VERSION --publish-run-id $env:PUBLISH_RUN_ID --smoke-run-id $env:SMOKE_RUN_ID
@@ -99,13 +99,12 @@ uv run --python 3.12 python scripts/verify_release.py --version $env:RELEASE_VER
 Set `PUBLISH_RUN_ID` to the successful `Publish PyPI` workflow run for the
 matching exact release tag. Do not reuse an older release's run id.
 Set `SMOKE_RUN_ID` to the external smoke run that used that same exact version
-Action tag. A successful run against `main`, mutable `v0`, another version, or
+Action tag. A successful run against `main`, a mutable major tag, another version, or
 multiple refs is rejected.
 
-The smoke repository keeps mutable-channel and exact-release workflows
-separate. `AI-BOM Smoke` continuously exercises `@v0`, while
-`AI-BOM Release Smoke` pins the newest exact version and is the default evidence
-source for `scripts/verify_release.py`.
+The external `AI-BOM Release Smoke` workflow pins an exact release.
+The separate `AI-BOM Smoke` workflow still exercises `@v0` and cannot
+verify the `@v1` channel. Check the actual workflow ref before citing a run.
 
 The script checks:
 
@@ -127,19 +126,20 @@ The script checks:
 
 ## Mutable Action Tag
 
-`v0` is a convenience ref for users who want compatible 0.x updates without
-editing workflow files. Keep exact version tags for release reproducibility;
-GitHub enforces immutability for releases after `v0.2.0`.
+The release tooling derives the channel from the package major version.
+For example, v1.9.0 belongs to `v1`. Keep exact release tags immutable.
 
-Only move `v0` after:
+1. Confirm source CI, exact release publication, PyPI installation and the
+   external exact-version Action smoke all passed.
+2. Run `bun tools/release/promote.ts --apply` from the matching release
+   checkout. It rechecks the release, updates the major ref with a lease
+   and checks the remote target.
+3. Compare `git ls-remote origin refs/tags/v1 refs/tags/v1.9.0` for this
+   release. Run a consumer workflow pinned to the promoted channel before
+   claiming channel-level smoke coverage.
 
-- the target exact version tag is published and the corresponding release is
-  GitHub-immutable when it is newer than `v0.2.0`;
-- the repository CI and package release verification pass;
-- an external smoke repository passes against the new `v0` target.
-
-The PyPI publish workflow intentionally triggers only strict
-`vMAJOR.MINOR.PATCH` tags, so moving `v0` must not upload a package.
+Only strict `vMAJOR.MINOR.PATCH` tag pushes trigger package publication.
+A channel update alone does not publish to PyPI.
 
 ## Owners
 
@@ -149,9 +149,8 @@ Ownership, support, retention, and recovery follow [maintainer policy](maintaine
 
 - Required validation names: VALIDATION.md
 - Release blocker status: contract drift, missing fixture evidence, invalid exporter output, or action permission drift blocks release.
-- Versioning scheme: `0.1.0` marks the first public MVP; compatible 0.x releases
-  use immutable semver tags while the mutable `v0` tag tracks the supported
-  action line.
+- Versioning follows immutable semver releases and a separate compatible
+  Action channel for each major version.
 - Rollback: mark a broken GitHub Release in release notes, then publish a patch
   tag after validation. Do not retarget or delete an existing immutable release
   tag.

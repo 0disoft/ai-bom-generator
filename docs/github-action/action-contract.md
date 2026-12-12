@@ -22,20 +22,16 @@ generated summary and evidence ID before exposing paths. A blocked warning
 policy still publishes a valid set and returns 10. Only a single export
 populates `bom-path`. Multi-export consumers read `bom-paths`.
 
-Version 1.5 runs one local `review` process after bundle generation. The
-wrapper checks the verified summary, evidence IDs and combined exit status
-before exposing paths. Action inputs, outputs and permissions stay unchanged.
-
-Version 1.7 accepts a v2 rules file through the existing policy input.
-When a step summary is available, bundle review lists up to 50 blocked
-or unknown rule/model decisions with reason codes. Detailed comparisons
-also include the affected model count. Use the CLI for full paths and
-source locations. The Action exposes no new inputs or outputs.
+After generation the wrapper runs one local `review` process. It checks the
+summary, evidence IDs and combined exit status before exposing bundle paths.
+The step summary can show up to 50 blocked or unknown rule/model decisions
+with reason codes. Use the CLI for full paths and source locations.
 
 Bundle review includes model changes, impact and policy decisions in the
 step summary. Set `report-format` to `html`, `markdown` or `junit` to expose
 a local `report-path` under `RUNNER_TEMP` even when review blocks the release.
-Use a subsequent step with `if: always()` to retain that file. The Action
+For a follow-up step, check that `report-path` is present even when using
+`always()` to handle blocked reviews. The Action
 does not upload it or post comments. Single-file mode rejects `report-format`.
 
 Set `policy` to a local TOML file to evaluate the verified bundle. The
@@ -44,9 +40,9 @@ to `true` to require conclusive evidence. A blocked rule returns 10 and
 preserves the generation decision. Detailed event names in `fail-on-change`
 automatically select detailed comparison. These options require bundle mode.
 
-The file-based decisions below apply to explicit legacy destinations.
+For mode-specific values, see [inputs and outputs](inputs-and-outputs.md).
 
-## Required Decisions
+## Shared runtime and legacy destinations
 
 - GitHub Action ownership boundary: invoke the local CLI through the packaged
   action checkout, expose outputs, and do not perform registry publication or
@@ -59,10 +55,8 @@ The file-based decisions below apply to explicit legacy destinations.
   so the CLI uses discovered or explicit config values and executable defaults.
   When `config` is omitted, the action must not pass `--config`, so CLI
   target-root config discovery remains in one place.
-- GitHub Action default output paths: when output paths are omitted, the action
-  writes BOM, warning report, summary, generation manifest, and reserved error
-  report paths under a run-unique directory in `RUNNER_TEMP` and exposes those paths as action
-  outputs.
+- In legacy mode the wrapper puts omitted destinations under a run-unique
+  directory in `RUNNER_TEMP`. It reserves a separate path for an error report.
 - GitHub Action explicit output paths: relative BOM, warning-report, summary,
   manifest, and error-report paths resolve from `GITHUB_WORKSPACE` before the
   CLI is invoked and before manifest path verification.
@@ -92,15 +86,11 @@ The file-based decisions below apply to explicit legacy destinations.
 - GitHub Action validation evidence: workflow fixtures must cover clean output,
   warning output, failure output, and a clean hosted runner with no caller-side
   Python or uv setup step.
-- GitHub Action release or rollout policy: exact semver tags for public
-  releases, GitHub-enforced immutable releases after `v0.2.0`, and mutable `v0`
-  for the latest compatible 0.x action release after external smoke
-  verification; Marketplace registration is deferred.
-- GitHub Action compatibility and migration policy: compatible 0.x releases
-  preserve the input/output contract; breaking action contract changes require
-  a new documented release decision.
+- Pin an exact release such as `@v1.9.0` for reproducibility. The mutable
+  `@v1` channel follows verified compatible releases. Keep `@v0` separate.
+  See [release operations](../ops/release.md) and [Marketplace](marketplace.md).
 
-## Baseline comparison
+## Legacy baseline comparison
 
 The optional `baseline` is a local single BOM file. Validate policies and
 protect the baseline against output cleanup before generation. Run diff
@@ -113,10 +103,9 @@ required for comparison. Remove both comparison inputs to disable the gate.
 
 ## Permission Policy
 
-Default permissions should be read-only. Artifact upload, release attachment, or PR commenting must be explicit future decisions.
-The default action path should not require secrets. Uploading artifacts, writing
-comments, attaching releases, or publishing packages must remain opt-in future
-contracts with least-privilege review.
+Generation uses read-only repository contents and requires no caller secrets.
+The caller controls [artifact retention](artifact-upload.md). The composite
+Action does not publish packages, attach releases or post comments.
 
 ## Review Blockers
 
