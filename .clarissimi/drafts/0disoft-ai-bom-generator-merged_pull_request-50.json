@@ -1,0 +1,97 @@
+{
+  "affectedArea": "GitHub Actions workflows and composite action",
+  "approvalSnapshot": {
+    "contentSha256": "8164d415ed682904e0026d78fb28fbe39ef1167f4fe16b47549d72f277f5ca69",
+    "recordedAt": "2026-12-12T16:53:40.461Z"
+  },
+  "claimEvidenceLinks": [
+    {
+      "evidenceRefIndexes": [
+        0,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "field": "evidenceSummary",
+      "text": "PR #50 proposed new pins for setup-python, setup-uv, CodeQL and PyPI publishing. The merge retained CodeQL 4.39.6."
+    },
+    {
+      "evidenceRefIndexes": [
+        0,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "field": "publicRecognitionText",
+      "text": "Proposed GitHub Actions updates for Python and uv setup, CodeQL analysis and PyPI publishing."
+    }
+  ],
+  "confidence": 0.64,
+  "contributionType": "maintenance",
+  "contributor": {
+    "id": "49699333",
+    "kind": "bot",
+    "login": "dependabot[bot]",
+    "platform": "github",
+    "profileUrl": "https://github.com/apps/dependabot"
+  },
+  "evidenceRefs": [
+    {
+      "id": "PR-50",
+      "kind": "pull_request",
+      "title": "deps: bump the github-actions group across 1 directory with 5 updates",
+      "url": "https://github.com/0disoft/ai-bom-generator/pull/50"
+    },
+    {
+      "id": "label:dependencies",
+      "kind": "label",
+      "title": "dependencies"
+    },
+    {
+      "id": "label:github_actions",
+      "kind": "label",
+      "title": "github_actions"
+    },
+    {
+      "id": ".github/workflows/ci.yml",
+      "kind": "file",
+      "title": ".github/workflows/ci.yml"
+    },
+    {
+      "id": ".github/workflows/codeql.yml",
+      "kind": "file",
+      "title": ".github/workflows/codeql.yml"
+    },
+    {
+      "id": ".github/workflows/publish-pypi.yml",
+      "kind": "file",
+      "title": ".github/workflows/publish-pypi.yml"
+    },
+    {
+      "id": "action.yml",
+      "kind": "file",
+      "title": "action.yml"
+    },
+    {
+      "id": "d55a6196f3bbc5ea47653db97fcf0f3027cd969b",
+      "kind": "commit",
+      "title": "Merge commit d55a6196f3bb"
+    }
+  ],
+  "evidenceSummary": "PR #50 proposed new pins for setup-python, setup-uv, CodeQL and PyPI publishing. The merge retained CodeQL 4.39.6.",
+  "impactLevel": "low",
+  "maintainerApprovalStatus": "approved",
+  "publicRecognitionText": "Proposed GitHub Actions updates for Python and uv setup, CodeQL analysis and PyPI publishing.",
+  "schemaVersion": "clarissimi.assessment/v1",
+  "source": {
+    "event": "merged_pull_request",
+    "mergedAt": "2026-12-12T16:24:47.000Z",
+    "pullRequestNumber": 50,
+    "repository": "0disoft/ai-bom-generator"
+  },
+  "suggestedBadge": "Maintenance Steward"
+}
