@@ -4,6 +4,7 @@
     {
       "match": [
         "src/ai_bom_generator/app.py",
+        "src/ai_bom_generator/bundle/store.py",
         "src/ai_bom_generator/cli.py",
         "src/ai_bom_generator/collectors/dependency_files.py",
         "src/ai_bom_generator/collectors/pipeline.py",

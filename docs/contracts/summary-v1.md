@@ -42,8 +42,31 @@ The executable schema lives at `schemas/aibom-summary-v1.schema.json`.
 - `success-with-warnings`
 - `failed`
 
+## Directory summary v2
+
+`schemas/aibom-summary-v2.schema.json` defines the directory summary.
+`schema_version` is `"2"`. A `bom_paths` map keyed by the requested format
+names replaces the single `format` and `bom_path` pair. Other fields keep
+their v1 semantics. Counts describe the shared collection exactly once.
+
 ## Review Blockers
 
 - A summary field changes without updating CLI, Action, and fixture contracts.
 - The summary becomes the only place where warnings are emitted.
 - The summary treats missing evidence as collected evidence.
+
+## Bundle summary v3
+
+See `schemas/aibom-summary-v3.schema.json`. Generation reports success or
+imported. The policy decision is allowed, blocked or not-assessed. Matched
+warning codes explain blocking. With no coverage profile the coverage status
+is not-assessed. A profile requests one field per model and reports required,
+satisfied, unknown and conflicted counts. Redacted and unavailable evidence
+does not satisfy a requirement. Coverage is descriptive and independent of
+warning enforcement. The summary never infers regulatory compliance.
+
+Every warning in a bundle has a deterministic `warning_id`. The summary
+lists `matched_warning_ids` so CI can show exactly which published records
+caused a policy decision. Missing profile fields receive an assessed claim
+with status `unavailable`, which counts as unknown. Imported sets keep the
+previous run identifier as `legacy_generation_id` outside the evidence hash.

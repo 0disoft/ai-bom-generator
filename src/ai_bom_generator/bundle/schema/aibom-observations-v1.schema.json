@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "observations-v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "observations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1"
+      ]
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "kind",
+              "owner",
+              "logical_id",
+              "occurrence_id",
+              "content_id",
+              "path",
+              "size",
+              "digest",
+              "digest_algorithm",
+              "selected_by",
+              "source"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "artifact"
+                ]
+              },
+              "owner": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "logical_id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "occurrence_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "content_id": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "digest_algorithm": {
+                "enum": [
+                  "sha256"
+                ]
+              },
+              "selected_by": {
+                "type": "string"
+              },
+              "source": {
+                "type": "object"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "git",
+                  "generation",
+                  "legacy"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "logical_id",
+              "revision_id",
+              "occurrence_id",
+              "source",
+              "name",
+              "references",
+              "version",
+              "package_source",
+              "lockfile_format",
+              "requirement",
+              "marker",
+              "extras"
+            ],
+            "properties": {
+              "kind": {
+                "const": "dependency"
+              },
+              "logical_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "revision_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "occurrence_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "source": {
+                "type": "object"
+              },
+              "name": {
+                "type": "string"
+              },
+              "references": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "package_source": {
+                "type": "object"
+              },
+              "lockfile_format": {
+                "type": "string"
+              },
+              "requirement": {
+                "type": "string"
+              },
+              "marker": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "extras": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

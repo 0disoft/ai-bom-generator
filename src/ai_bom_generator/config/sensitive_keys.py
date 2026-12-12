@@ -9,8 +9,9 @@ from ai_bom_generator.security.redaction import _is_sensitive_key
 def sensitive_config_warnings(config: LoadedConfig) -> list[Warning]:
     """Report only schema-owned section/index locations, never caller keys or values."""
     warnings: list[Warning] = []
-    for section in ("model", "dependencies", "datasets", "prompts", "evals", "training"):
-        value = config.data.get(section)
+    data = config.graph or config.data
+    for section in ("models" if config.graph else "model", "dependencies", "datasets", "prompts", "evals", "training"):
+        value = data.get(section)
         records = enumerate(value) if isinstance(value, list) else [(None, value)]
         for index, record in records:
             pending = [record]

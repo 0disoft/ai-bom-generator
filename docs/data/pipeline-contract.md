@@ -20,8 +20,8 @@ and a warning report.
 3. When `[generation].marker` is configured, read and validate one complete
    producer generation before any governed evidence collection.
 4. Discover known metadata files without reading arbitrary generated output as truth.
-   MVP discovers the in-root `MODEL_CARD.md` path only; it does not copy or
-   parse model-card contents.
+   Default discovery records the in-root `MODEL_CARD.md` path only. ADR 0007
+   permits bounded opt-in front matter, config.json and artifact header reads.
 5. Collect model card paths, training-code references, dependency-file
    references, dataset references, prompt references, eval references, and
    local Git commit references when in-root Git metadata is available. Parse
@@ -76,6 +76,15 @@ record per resolved target-root-relative file path.
 Declared dependency, dataset, prompt, eval, and training references must have a
 unique `kind` plus `object_id` identity before export, because CycloneDX
 component `bom-ref` values are derived from that identity.
+
+## Recollection in v1.9
+
+Validate the bundle before collecting local evidence. Reuse selection,
+generation marker checks, strict redaction, hashing and graph assembly.
+Only local arguments and project configuration control file access.
+Compare normalized evidence multisets with their original multiplicities.
+A producer generation marker is evidence. A manifest generation ID is a
+publication detail. No new exports or cache entries are produced.
 
 ## Ownership Boundary
 

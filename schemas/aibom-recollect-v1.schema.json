@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "recollect-v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "evidence_id",
+        "artifacts_checked",
+        "status",
+        "exit_code",
+        "recollected_id",
+        "identity_match",
+        "semantic_match",
+        "changes",
+        "collector",
+        "generator_matches",
+        "config_version",
+        "recorded_generator"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "ai-bom-recollect/v1"
+        },
+        "evidence_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "artifacts_checked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "verified",
+            "blocked"
+          ]
+        },
+        "exit_code": {
+          "enum": [
+            0,
+            10
+          ]
+        },
+        "recollected_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "identity_match": {
+          "type": "boolean"
+        },
+        "semantic_match": {
+          "type": "boolean"
+        },
+        "changes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "removed",
+              "added"
+            ],
+            "properties": {
+              "removed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "added": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "collector": {
+          "type": "string"
+        },
+        "generator_matches": {
+          "type": "boolean"
+        },
+        "config_version": {
+          "enum": [
+            "1",
+            "2",
+            "2.1"
+          ]
+        },
+        "recorded_generator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": {
+            "status": {
+              "const": "verified"
+            },
+            "exit_code": {
+              "const": 0
+            },
+            "semantic_match": {
+              "const": true
+            },
+            "changes": {
+              "maxProperties": 0
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "blocked"
+            },
+            "exit_code": {
+              "const": 10
+            },
+            "identity_match": {
+              "const": false
+            },
+            "semantic_match": {
+              "const": false
+            },
+            "changes": {
+              "minProperties": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "status",
+        "exit_code",
+        "error",
+        "role"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "ai-bom-recollect/v1"
+        },
+        "status": {
+          "const": "failed"
+        },
+        "exit_code": {
+          "enum": [
+            20,
+            30
+          ]
+        },
+        "error": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

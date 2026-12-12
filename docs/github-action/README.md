@@ -25,7 +25,7 @@ state, registry publication, or compliance approval.
   defaults.
 - Preserve CLI config precedence for omitted `config`, `format`, and `warnings`
   inputs.
-- Prepare Python 3.12 and pinned uv `0.11.28` inside the composite action,
+- Prepare Python 3.12 and pinned uv as declared in `action.yml` inside the composite action,
   disable setup-uv's GitHub cache, and keep runtime state under `RUNNER_TEMP`.
 - Install only the action's own locked project environment. Do not resolve or
   mutate the caller project's dependencies.

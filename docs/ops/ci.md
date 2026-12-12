@@ -158,9 +158,9 @@ git diff --check
 ```
 
 The Action verifier also rejects external `uses:` entries unless they use a
-full lowercase commit SHA followed by a human-readable semver comment. CI,
-release, CodeQL, and the published composite Action use uv `0.11.28`; the
-Dependabot GitHub Actions updater maintains SHA pins and version comments.
+full lowercase commit SHA followed by a human-readable semver comment. The uv pins in
+`.github/workflows/ci.yml` and `.github/workflows/publish-pypi.yml` must match
+`action.yml`. Dependabot maintains Action SHA pins and version comments.
 
 ## Rollback
 

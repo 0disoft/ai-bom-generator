@@ -9,6 +9,7 @@
 # /llmnav
 from __future__ import annotations
 
+from dataclasses import dataclass
 from fnmatch import fnmatchcase
 import os
 from pathlib import Path
@@ -38,6 +39,33 @@ MAX_CONDA_LOCK_PLATFORMS = 64
 MAX_CONDA_LOCK_YAML_DEPTH = 64
 MAX_PIPENV_SOURCES = 128
 MAX_PIPENV_JSON_DEPTH = 64
+
+
+class DependencyRunLimitError(DependencyFileLimitError):
+    pass
+
+
+@dataclass
+class DependencyBudget:
+    remaining_bytes: int = 16 * 1024 * 1024
+    remaining_packages: int = 10_000
+    remaining_hashes: int = 50_000
+
+    def reserve_bytes(self, size: int) -> None:
+        if size > self.remaining_bytes:
+            raise DependencyRunLimitError("dependency input byte budget exceeded")
+        self.remaining_bytes -= size
+
+    def accept(self, result: DependencyParseResult) -> None:
+        packages = len(result.packages)
+        hashes = sum(len(pkg.package_source.artifact_hashes) for pkg in result.packages)
+        if packages > self.remaining_packages:
+            raise DependencyRunLimitError("dependency package budget exceeded")
+        if hashes > self.remaining_hashes:
+            raise DependencyRunLimitError("dependency artifact hash budget exceeded")
+        self.remaining_packages -= packages
+        self.remaining_hashes -= hashes
+
 
 DependencyPayloadParser = Callable[[bytes, str, Redactor, ParserLimits], DependencyParseResult]
 
@@ -84,12 +112,16 @@ def parse_dependency_file(
     relative_path: str,
     dependency_format: str,
     redactor: Redactor,
+    *, budget: DependencyBudget | None = None,
 ) -> DependencyParseResult:
-    payload = _read_bounded_snapshot(path)
+    payload = _read_bounded_snapshot(path, budget)
     spec = _FORMATS.get(dependency_format)
     if spec is None:
         raise DependencyParseError(f"Unsupported dependency format: {dependency_format}")
-    return spec.parser(payload, relative_path, redactor, _parser_limits())
+    result = spec.parser(payload, relative_path, redactor, _parser_limits())
+    if budget is not None:
+        budget.accept(result)
+    return result
 
 
 def _parser_limits() -> ParserLimits:
@@ -105,7 +137,7 @@ def _parser_limits() -> ParserLimits:
     )
 
 
-def _read_bounded_snapshot(path: Path) -> bytes:
+def _read_bounded_snapshot(path: Path, budget: DependencyBudget | None = None) -> bytes:
     try:
         with open_binary_nofollow(path) as handle:
             before = os.fstat(handle.fileno())
@@ -113,25 +145,25 @@ def _read_bounded_snapshot(path: Path) -> bytes:
                 raise DependencyFileLimitError(
                     f"dependency file exceeds the {MAX_DEPENDENCY_FILE_BYTES} byte read limit"
                 )
-            payload = handle.read(MAX_DEPENDENCY_FILE_BYTES + 1)
+            if budget is not None:
+                budget.reserve_bytes(before.st_size)
+            payload = handle.read(before.st_size)
             after = os.fstat(handle.fileno())
     except DependencyFileLimitError:
         raise
     except OSError as exc:
         raise DependencyParseError("dependency file could not be read") from exc
 
-    if len(payload) > MAX_DEPENDENCY_FILE_BYTES:
-        raise DependencyFileLimitError(
-            f"dependency file exceeds the {MAX_DEPENDENCY_FILE_BYTES} byte read limit"
-        )
     before_identity = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns)
     after_identity = (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns)
-    if before_identity != after_identity:
+    if len(payload) != before.st_size or before_identity != after_identity:
         raise DependencyParseError("dependency file changed while it was being read")
     return payload
 
 
 __all__ = [
+    "DependencyBudget",
+    "DependencyRunLimitError",
     "DependencyFileLimitError",
     "DependencyParseError",
     "DependencyParseIssue",

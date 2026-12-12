@@ -23,6 +23,8 @@ class DependencyPolicyTests(unittest.TestCase):
             ("ci.yml", "bun"), ("publish-pypi.yml", "astral-sh/uv"),
         ])
         self.assertTrue(all(re.fullmatch(r"\d+\.\d+\.\d+", version) for _, _, version in found))
+        uv_versions = {version for _, dep, version in found if dep == "astral-sh/uv"}
+        self.assertEqual(len(uv_versions), 1, "Action, CI and publish workflow must agree on uv")
         self.assertEqual(config["packageRules"], [
             {"matchUpdateTypes": ["major"], "dependencyDashboardApproval": True},
         ])

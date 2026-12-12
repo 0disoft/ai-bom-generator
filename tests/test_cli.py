@@ -1080,7 +1080,7 @@ class CliTests(unittest.TestCase):
             (project / ".git" / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8", newline="\n")
             summary = work / "out" / "summary.json"
 
-            with patch("ai_bom_generator.collectors.pipeline._read_git_text_file", side_effect=OSError("blocked")):
+            with patch("ai_bom_generator.collectors.git._read_git_text_file", side_effect=OSError("blocked")):
                 code = main(
                     [
                         "generate",
@@ -2555,10 +2555,10 @@ class CliTests(unittest.TestCase):
             except OSError as exc:
                 self.skipTest(f"symlink creation is unavailable: {exc}")
 
-            def swap_then_collect(config, policy, redactor):
+            def swap_then_collect(config, policy, redactor, **kwargs):
                 output_link.unlink()
                 os.symlink(project, output_link, target_is_directory=True)
-                return collect_evidence(config, policy, redactor)
+                return collect_evidence(config, policy, redactor, **kwargs)
 
             with patch("ai_bom_generator.app.collect_evidence", side_effect=swap_then_collect):
                 code = main(

@@ -19,11 +19,11 @@ class OutputSetLockedError(RuntimeError):
     pass
 
 
-def write_json_file(path: Path, payload: Any) -> None:
-    write_json_files_atomically([(path, payload)])
+def write_json_file(path: Path, payload: Any, *, compact: bool = False) -> None:
+    write_json_files_atomically([(path, payload)], compact=compact)
 
 
-def write_json_files_atomically(items: Iterable[JsonFilePayload]) -> None:
+def write_json_files_atomically(items: Iterable[JsonFilePayload], *, compact: bool = False) -> None:
     staged: list[tuple[Path, Path]] = []
     replaced: list[Path] = []
     try:
@@ -31,7 +31,7 @@ def write_json_files_atomically(items: Iterable[JsonFilePayload]) -> None:
             path.parent.mkdir(parents=True, exist_ok=True)
             temp_path = _create_temp_path(path)
             staged.append((temp_path, path))
-            _write_temp_json_file(temp_path, payload)
+            _write_temp_json_file(temp_path, payload, compact=compact)
         for temp_path, path in staged:
             os.replace(temp_path, path)
             replaced.append(path)
@@ -50,17 +50,19 @@ def write_json_files_atomically(items: Iterable[JsonFilePayload]) -> None:
                 pass
 
 
-def write_json_output_set(items: Iterable[JsonOutputPayload], manifest_path: Path) -> None:
+def write_json_output_set(items: Iterable[JsonOutputPayload], manifest_path: Path, *, manifest_builder=None) -> None:
     staged: list[tuple[str, Path, Path]] = []
+    records: list[tuple[str, Path, str, int]] = []
     try:
         for role, path, payload in items:
             path.parent.mkdir(parents=True, exist_ok=True)
             temp_path = _create_temp_path(path)
             staged.append((role, temp_path, path))
-            _write_temp_json_file(temp_path, payload)
+            digest, size = _write_temp_json_file(temp_path, payload)
+            records.append((role, path, digest, size))
 
         manifest_path.parent.mkdir(parents=True, exist_ok=True)
-        manifest_payload = _build_output_manifest(staged)
+        manifest_payload = (manifest_builder or _build_output_manifest)(records)
         manifest_temp_path = _create_temp_path(manifest_path)
         staged.append(("manifest", manifest_temp_path, manifest_path))
         _write_temp_json_file(manifest_temp_path, manifest_payload)
@@ -217,29 +219,25 @@ def _stable_json(payload: Any) -> str:
     return json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True)
 
 
-def _build_output_manifest(staged: list[tuple[str, Path, Path]]) -> dict[str, object]:
+def _build_output_manifest(records: list[tuple[str, Path, str, int]]) -> dict[str, object]:
     return {
-        "schema_version": "ai-bom-output-manifest/v1",
+        "schema_version": (
+            "ai-bom-output-manifest/v2" if any(role.startswith("bom:") for role, _, _, _ in records)
+            else "ai-bom-output-manifest/v1"
+        ),
         "generation_id": uuid.uuid4().hex,
         "status": "committed",
         "files": [
             {
-                "role": role,
+                "role": "bom" if role.startswith("bom:") else role,
+                **({"format": role.removeprefix("bom:")} if role.startswith("bom:") else {}),
                 "path": final_path.as_posix(),
-                "sha256": _sha256_file(temp_path),
-                "size_bytes": temp_path.stat().st_size,
+                "sha256": digest,
+                "size_bytes": size,
             }
-            for role, temp_path, final_path in staged
+            for role, final_path, digest, size in records
         ],
     }
-
-
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _create_temp_path(path: Path) -> Path:
@@ -253,10 +251,35 @@ def _create_temp_path(path: Path) -> Path:
     return Path(name)
 
 
-def _write_temp_json_file(path: Path, payload: Any) -> None:
-    text = _stable_json(payload)
-    with path.open("w", encoding="utf-8", newline="\n") as handle:
-        handle.write(text)
-        handle.write("\n")
+def json_size(payload: Any) -> int:
+    encoder = json.JSONEncoder(ensure_ascii=False, indent=2, sort_keys=True)
+    return sum(len(block) for block in _json_blocks(encoder.iterencode(payload)))
+
+
+def _write_temp_json_file(path: Path, payload: Any, *, compact: bool = False) -> tuple[str, int]:
+    encoder = json.JSONEncoder(ensure_ascii=False, indent=None if compact else 2, sort_keys=True,
+                               separators=(",", ":") if compact else None)
+    digest = hashlib.sha256()
+    size = 0
+    with path.open("wb") as handle:
+        for block in _json_blocks(encoder.iterencode(payload)):
+            handle.write(block)
+            digest.update(block)
+            size += len(block)
         handle.flush()
         os.fsync(handle.fileno())
+    return digest.hexdigest(), size
+
+
+def _json_blocks(parts: Iterable[str]) -> Iterable[bytes]:
+    pending = []
+    length = 0
+    for part in parts:
+        pending.append(part)
+        length += len(part)
+        if length >= 64 * 1024:
+            yield "".join(pending).encode("utf-8")
+            pending.clear()
+            length = 0
+    pending.append("\n")
+    yield "".join(pending).encode("utf-8")

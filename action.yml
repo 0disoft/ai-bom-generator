@@ -5,9 +5,33 @@ branding:
   color: blue
 
 inputs:
+  report-format:
+    description: Optional local bundle review artifact (html, markdown or junit) under RUNNER_TEMP.
+    required: false
+    default: ""
+  bundle:
+    description: Portable v1 bundle directory. Auto selects a new runner directory unless legacy output paths are supplied.
+    required: false
+    default: "auto"
   model-directory:
     description: Path to the model project directory.
     required: true
+  baseline:
+    description: Optional local baseline bundle directory or legacy BOM path relative to GITHUB_WORKSPACE or absolute.
+    required: false
+    default: ""
+  policy:
+    description: Optional local TOML evidence rules for a collected bundle.
+    required: false
+    default: ""
+  fail-on-unknown:
+    description: Block when the evidence rules have insufficient evidence.
+    required: false
+    default: "false"
+  fail-on-change:
+    description: Comma-separated change policies for the baseline comparison.
+    required: false
+    default: ""
   config:
     description: >-
       Optional path to an explicit AI-BOM config file. Empty lets the CLI
@@ -15,7 +39,7 @@ inputs:
     required: false
     default: ""
   format:
-    description: Optional output format override passed to ai-bom. Leave empty to use config or CLI defaults.
+    description: Optional format override. In bundle mode use a comma-separated list. Leave empty to use config or CLI defaults.
     required: false
     default: ""
   output:
@@ -60,6 +84,24 @@ inputs:
     default: strict
 
 outputs:
+  report-path:
+    description: Path of the optional offline review artifact.
+    value: ${{ steps.generate.outputs['report-path'] }}
+  bundle-path:
+    description: Verified portable bundle directory.
+    value: ${{ steps.generate.outputs['bundle-path'] }}
+  evidence-id:
+    description: Stable evidence digest.
+    value: ${{ steps.generate.outputs['evidence-id'] }}
+  bom-paths:
+    description: JSON array of verified subject, format and absolute path records.
+    value: ${{ steps.generate.outputs['bom-paths'] }}
+  evidence-policy-status:
+    description: Optional evidence rule result (allowed, unknown, blocked or failed).
+    value: ${{ steps.generate.outputs['evidence-policy-status'] }}
+  policy-decision:
+    description: Generation warning policy decision.
+    value: ${{ steps.generate.outputs['policy-decision'] }}
   bom-path:
     description: Path to the generated BOM file.
     value: ${{ steps.generate.outputs['bom-path'] }}
@@ -93,6 +135,12 @@ outputs:
   format:
     description: Output format reported by the JSON summary when available.
     value: ${{ steps.generate.outputs.format }}
+  change-count:
+    description: Number of changes when baseline comparison succeeded.
+    value: ${{ steps.generate.outputs['change-count'] }}
+  comparison-status:
+    description: Result of baseline comparison (unchanged, changed, blocked or failed).
+    value: ${{ steps.generate.outputs['comparison-status'] }}
   exit-code:
     description: ai-bom process exit code.
     value: ${{ steps.generate.outputs['exit-code'] }}
@@ -101,15 +149,15 @@ runs:
   using: composite
   steps:
     - name: Set up Python 3.12
-      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: "3.12"
 
     - name: Set up uv
-      uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         # renovate: datasource=github-releases depName=astral-sh/uv
-        version: "0.12.15"
+        version: "0.13.14"
         enable-cache: "false"
         working-directory: ${{ github.action_path }}
 
@@ -117,7 +165,13 @@ runs:
       name: Generate AI-BOM
       shell: bash
       env:
+        INPUT_REPORT_FORMAT: ${{ inputs.report-format }}
+        INPUT_BUNDLE: ${{ inputs.bundle }}
         INPUT_MODEL_DIRECTORY: ${{ inputs.model-directory }}
+        INPUT_POLICY: ${{ inputs.policy }}
+        INPUT_FAIL_ON_UNKNOWN: ${{ inputs.fail-on-unknown }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_FAIL_ON_CHANGE: ${{ inputs.fail-on-change }}
         INPUT_CONFIG: ${{ inputs.config }}
         INPUT_FORMAT: ${{ inputs.format }}
         INPUT_OUTPUT: ${{ inputs.output }}

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
-from ai_bom_generator.domain.artifact import ModelArtifact
+from ai_bom_generator.domain.artifact import ModelArtifact, Ownership
 from ai_bom_generator.domain.dependency import DependencyPackage
 from ai_bom_generator.domain.generation import GenerationMarkerEvidence
+from ai_bom_generator.domain.model_claim import ModelClaim
 from ai_bom_generator.domain.reference import DeclaredReference
 from ai_bom_generator.domain.warning import Warning
 
@@ -23,6 +24,8 @@ class NormalizedEvidence:
     training: tuple[DeclaredReference, ...]
     git: tuple[DeclaredReference, ...]
     warnings: tuple[Warning, ...]
+    model_claims: tuple[ModelClaim, ...] = ()
+    ownership: Ownership = field(default_factory=dict, repr=False, compare=False)
 
     @property
     def warning_count(self) -> int:

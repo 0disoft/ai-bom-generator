@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://0disoft.example/schemas/aibom-check-v1.schema.json",
+  "title": "AI-BOM Generator Preflight v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "status", "exit_code", "config", "format", "artifact_count",
+    "estimated_hash_bytes", "artifacts_hashed", "bom_validated", "dependency_file_count",
+    "dependency_package_count", "reference_counts", "warning_count", "warnings_by_code", "warnings"
+  ],
+  "properties": {
+    "schema_version": { "const": "ai-bom-check/v1" },
+    "status": { "enum": ["ready", "ready-with-warnings", "failed"] },
+    "exit_code": { "enum": [0, 10] },
+    "config": { "type": ["string", "null"] },
+    "format": { "type": "string", "minLength": 1 },
+    "artifact_count": { "$ref": "#/$defs/count" },
+    "estimated_hash_bytes": { "$ref": "#/$defs/count" },
+    "artifacts_hashed": { "const": false },
+    "bom_validated": { "const": false },
+    "dependency_file_count": { "$ref": "#/$defs/count" },
+    "dependency_package_count": { "$ref": "#/$defs/count" },
+    "reference_counts": {
+      "type": "object",
+      "required": ["model", "datasets", "prompts", "evals", "training", "git"],
+      "additionalProperties": { "$ref": "#/$defs/count" }
+    },
+    "warning_count": { "$ref": "#/$defs/count" },
+    "warnings_by_code": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[A-Z0-9_]+$" },
+      "additionalProperties": { "type": "integer", "minimum": 1 }
+    },
+    "warnings": { "type": "array", "items": { "$ref": "#/$defs/warning" } }
+  },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0 },
+    "warning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "object_kind", "object_id", "message"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^[A-Z0-9_]+$" },
+        "severity": { "enum": ["warning", "error"] },
+        "object_kind": { "type": "string", "minLength": 1 },
+        "object_id": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "remediation": { "type": "string", "minLength": 1 },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path"],
+          "properties": {
+            "path": { "type": "string", "minLength": 1 },
+            "field": { "type": "string", "minLength": 1 },
+            "collector": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

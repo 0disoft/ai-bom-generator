@@ -1,0 +1,157 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+  "@graph": [
+    {
+      "aiBom:path": "models/model.safetensors",
+      "aiBom:selectedBy": "models/model.safetensors",
+      "aiBom:sizeBytes": 22,
+      "creationInfo": "urn:ai-bom-generator:spdx-ai:54f84eb8e7553fe16be2cfbda2ed83f02365f069f0618e2634ad68831514dc13",
+      "name": "models/model.safetensors",
+      "spdxId": "urn:ai-bom-generator:spdx-ai:136079562d432fbb23eaaf1b95ff41c4b156ec422afea5d12aad9931f070ca63",
+      "type": "software_File",
+      "verifiedUsing": [
+        {
+          "algorithm": "SHA256",
+          "hashValue": "553588b37a7125d6ad9bfbbbb9f46b56f771f92f44320b0e7ff3f6a34d76138d"
+        }
+      ]
+    },
+    {
+      "createdBy": [
+        "urn:ai-bom-generator:spdx-ai:c9adf768dc239b15135a47d9f702a498f70944f9eb3aa2706c7b0d43c4fd0543"
+      ],
+      "createdUsing": [
+        "urn:ai-bom-generator:spdx-ai:c9adf768dc239b15135a47d9f702a498f70944f9eb3aa2706c7b0d43c4fd0543"
+      ],
+      "spdxId": "urn:ai-bom-generator:spdx-ai:54f84eb8e7553fe16be2cfbda2ed83f02365f069f0618e2634ad68831514dc13",
+      "type": "CreationInfo"
+    },
+    {
+      "aiBom:kind": "dataset",
+      "aiBom:license_declared": "NOASSERTION",
+      "aiBom:name": "example-dataset",
+      "aiBom:uri": "https://example.invalid/datasets/example",
+      "aiBom:version": "2026-07",
+      "creationInfo": "urn:ai-bom-generator:spdx-ai:54f84eb8e7553fe16be2cfbda2ed83f02365f069f0618e2634ad68831514dc13",
+      "name": "example-dataset",
+      "spdxId": "urn:ai-bom-generator:spdx-ai:72cc7589c09da8d61e88bfc46cd065534ee9ce2d805797d7d0265bafe36f7fb4",
+      "type": "aiBom_Reference"
+    },
+    {
+      "aiBom:lockfileFormat": "requirements",
+      "aiBom:requirement": "example-package==0.0.1",
+      "aiBom:sourcePath": "requirements.lock",
+      "aiBom:sourceType": "requirement",
+      "creationInfo": "urn:ai-bom-generator:spdx-ai:54f84eb8e7553fe16be2cfbda2ed83f02365f069f0618e2634ad68831514dc13",
+      "name": "example-package",
+      "packageVersion": "0.0.1",
+      "spdxId": "urn:ai-bom-generator:spdx-ai:87d1d7eb69911b50d0e6654c9d6a8e32c00bc5e52c1dd50009917973711d0788",
+      "type": "software_Package"
+    },
+    {
+      "aiBom:kind": "dependency",
+      "aiBom:path": "requirements.lock",
+      "aiBom:type": "pip",
+      "creationInfo": "urn:ai-bom-generator:spdx-ai:54f84eb8e7553fe16be2cfbda2ed83f02365f069f0618e2634ad68831514dc13",
+      "name": "pip",
+      "spdxId": "urn:ai-bom-generator:spdx-ai:e3a9d63f651f75a32bd1b9968a7b3e6ce587af1182eb081b5965f2e0cb7fd64f",
+      "type": "aiBom_Reference"
+    },
+    {
+      "creationInfo": "urn:ai-bom-generator:spdx-ai:54f84eb8e7553fe16be2cfbda2ed83f02365f069f0618e2634ad68831514dc13",
+      "name": "AI-BOM for example-model",
+      "profileConformance": [
+        "https://spdx.org/rdf/3.0.1/terms/Core",
+        "https://spdx.org/rdf/3.0.1/terms/Software",
+        "https://spdx.org/rdf/3.0.1/terms/AI"
+      ],
+      "rootElement": [
+        "urn:ai-bom-generator:spdx-ai:model:root:1b955ef2ccad9ca7f2441b875481c5631d6d559ebf19e79c5a2d363f92eb3625"
+      ],
+      "spdxId": "urn:ai-bom-generator:spdx-ai:a14aecc571c03431377f93a24e41d4ad8ba0a1297472cd3194fa7338719ab465",
+      "specVersion": "3.0.1",
+      "type": "SpdxDocument"
+    },
+    {
+      "aiBom:artifact": "evals/result.json",
+      "aiBom:kind": "eval",
+      "aiBom:name": "smoke-eval",
+      "aiBom:path": "evals/result.json",
+      "creationInfo": "urn:ai-bom-generator:spdx-ai:54f84eb8e7553fe16be2cfbda2ed83f02365f069f0618e2634ad68831514dc13",
+      "name": "smoke-eval",
+      "spdxId": "urn:ai-bom-generator:spdx-ai:06485bda29a553c8fddae788e585f1ce29a3ca350c0d3d55b9fc2d91b409ea21",
+      "type": "aiBom_Reference"
+    },
+    {
+      "aiBom:completenessStatus": "complete",
+      "aiBom:licenseDeclared": "NOASSERTION",
+      "aiBom:modelCard": "MODEL_CARD.md",
+      "aiBom:unavailableSpdxAiFields": [
+        "suppliedBy",
+        "downloadLocation",
+        "releaseTime"
+      ],
+      "aiBom:unsupportedSpdxAiFields": [
+        "additionalPurpose",
+        "energyConsumption",
+        "hyperparameter",
+        "metric",
+        "safetyRiskAssessment",
+        "sensitivePersonalInformation",
+        "standardCompliance"
+      ],
+      "aiBom:warningCount": 0,
+      "creationInfo": "urn:ai-bom-generator:spdx-ai:54f84eb8e7553fe16be2cfbda2ed83f02365f069f0618e2634ad68831514dc13",
+      "name": "example-model",
+      "packageVersion": "0.1.0",
+      "primaryPurpose": "machine-learning-model",
+      "spdxId": "urn:ai-bom-generator:spdx-ai:model:root:1b955ef2ccad9ca7f2441b875481c5631d6d559ebf19e79c5a2d363f92eb3625",
+      "summary": "Local AI/ML model project evidence collected by ai-bom-generator.",
+      "type": "ai_AIPackage"
+    },
+    {
+      "aiBom:include_content": "False",
+      "aiBom:kind": "prompt",
+      "aiBom:name": "system-prompt",
+      "aiBom:path": "prompts/system.txt",
+      "creationInfo": "urn:ai-bom-generator:spdx-ai:54f84eb8e7553fe16be2cfbda2ed83f02365f069f0618e2634ad68831514dc13",
+      "name": "system-prompt",
+      "spdxId": "urn:ai-bom-generator:spdx-ai:a348d03183cb0ca573137af47c24b099c39642f19da3c1f3174428e4a7dbf4e0",
+      "type": "aiBom_Reference"
+    },
+    {
+      "creationInfo": "urn:ai-bom-generator:spdx-ai:54f84eb8e7553fe16be2cfbda2ed83f02365f069f0618e2634ad68831514dc13",
+      "from": "urn:ai-bom-generator:spdx-ai:model:root:1b955ef2ccad9ca7f2441b875481c5631d6d559ebf19e79c5a2d363f92eb3625",
+      "relationshipType": "contains",
+      "spdxId": "urn:ai-bom-generator:spdx-ai:a98de33d233ee471866e9ea1da939d4de6f555e35fc21d019660c90ca66e9614",
+      "to": [
+        "urn:ai-bom-generator:spdx-ai:136079562d432fbb23eaaf1b95ff41c4b156ec422afea5d12aad9931f070ca63",
+        "urn:ai-bom-generator:spdx-ai:72cc7589c09da8d61e88bfc46cd065534ee9ce2d805797d7d0265bafe36f7fb4",
+        "urn:ai-bom-generator:spdx-ai:87d1d7eb69911b50d0e6654c9d6a8e32c00bc5e52c1dd50009917973711d0788",
+        "urn:ai-bom-generator:spdx-ai:e3a9d63f651f75a32bd1b9968a7b3e6ce587af1182eb081b5965f2e0cb7fd64f",
+        "urn:ai-bom-generator:spdx-ai:06485bda29a553c8fddae788e585f1ce29a3ca350c0d3d55b9fc2d91b409ea21",
+        "urn:ai-bom-generator:spdx-ai:a348d03183cb0ca573137af47c24b099c39642f19da3c1f3174428e4a7dbf4e0",
+        "urn:ai-bom-generator:spdx-ai:1758004439ece55b5c00afc658593b36376106c592e7d313e27b4ad37b005253"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "name": "ai-bom-generator",
+      "packageVersion": "1.8.0",
+      "spdxId": "urn:ai-bom-generator:spdx-ai:c9adf768dc239b15135a47d9f702a498f70944f9eb3aa2706c7b0d43c4fd0543",
+      "type": "Tool"
+    },
+    {
+      "aiBom:kind": "training",
+      "aiBom:path": "train.py",
+      "creationInfo": "urn:ai-bom-generator:spdx-ai:54f84eb8e7553fe16be2cfbda2ed83f02365f069f0618e2634ad68831514dc13",
+      "name": "train.py",
+      "spdxId": "urn:ai-bom-generator:spdx-ai:1758004439ece55b5c00afc658593b36376106c592e7d313e27b4ad37b005253",
+      "type": "aiBom_Reference"
+    }
+  ],
+  "aiBom:conformance": "partial",
+  "aiBom:contract": "docs/contracts/spdx-ai.md",
+  "aiBom:format": "spdx-ai",
+  "aiBom:spdxTarget": "SPDX 3.0.1 AI Profile preview"
+}

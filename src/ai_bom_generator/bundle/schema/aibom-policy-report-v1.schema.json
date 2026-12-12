@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "policy-report-v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "exit_code",
+        "status",
+        "evidence_id",
+        "baseline",
+        "counts",
+        "results"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "enum": [
+            "ai-bom-policy/v1"
+          ]
+        },
+        "exit_code": {
+          "enum": [
+            0,
+            10
+          ]
+        },
+        "status": {
+          "enum": [
+            "allowed",
+            "blocked",
+            "unknown"
+          ]
+        },
+        "evidence_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "baseline": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "rule",
+              "subject",
+              "target",
+              "status",
+              "reason",
+              "evidence_ids"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "rule": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "subject": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "target": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "enum": [
+                  "allowed",
+                  "blocked",
+                  "unknown"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "uniqueItems": true
+              }
+            }
+          },
+          "minItems": 1
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "exit_code",
+        "status",
+        "error",
+        "role"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "enum": [
+            "ai-bom-policy/v1"
+          ]
+        },
+        "exit_code": {
+          "enum": [
+            20
+          ]
+        },
+        "status": {
+          "enum": [
+            "failed"
+          ]
+        },
+        "error": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

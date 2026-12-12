@@ -26,6 +26,11 @@ metadata rather than copying source file contents into telemetry or JSON summari
 - Prompt contents, private dataset rows, model weights, and full eval output contents are not collected by default.
 - BOM output is also a privacy surface and must follow redaction rules, not only the JSON summary.
 
+ADR 0007 authorizes optional model evidence only for enabled sources. Parsed
+identifiers and paths may identify a private model. Review generated BOMs
+before distribution. Disable all three metadata switches to restore default
+collection. The generator retains no source copies or persistent claim cache.
+
 ## Retention Boundary
 
 - The CLI writes requested output artifacts plus evidence-free, persistent,

@@ -1,0 +1,104 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+  "@graph": [
+    {
+      "@id": "_:creation",
+      "created": "2026-01-01T00:00:00Z",
+      "createdBy": [
+        "urn:aibom:81f341ac47b74e6c0458817e505575dbef4b5a281e1b6b4bd977cb4501578350"
+      ],
+      "createdUsing": [
+        "urn:aibom:7228dfccec96f386e530c27df06e110da79dd224edecc56fa2b396c4b0d0c7ba"
+      ],
+      "specVersion": "3.0.1",
+      "type": "CreationInfo"
+    },
+    {
+      "comment": "{\"aiBom:lockfileFormat\": \"requirements\", \"aiBom:requirement\": \"example-package==0.0.1\", \"aiBom:sourcePath\": \"requirements.lock\", \"aiBom:sourceType\": \"requirement\"}",
+      "creationInfo": "_:creation",
+      "name": "example-package",
+      "software_packageVersion": "0.0.1",
+      "spdxId": "urn:aibom:b746cb775915f935a0faa89a4cc8485438f74c2d5231dadacf50943d1efcc46c",
+      "type": "software_Package"
+    },
+    {
+      "comment": "{\"aiBom:path\": \"models/model.safetensors\", \"aiBom:selectedBy\": \"models/model.safetensors\", \"aiBom:sizeBytes\": 22}",
+      "creationInfo": "_:creation",
+      "name": "models/model.safetensors",
+      "spdxId": "urn:aibom:cb89d7a9b3d10a93f7695c90d31d0583fe30ce5a115ff961e4776df0e9cbdc60",
+      "type": "software_File",
+      "verifiedUsing": [
+        {
+          "algorithm": "sha256",
+          "hashValue": "553588b37a7125d6ad9bfbbbb9f46b56f771f92f44320b0e7ff3f6a34d76138d",
+          "type": "Hash"
+        }
+      ]
+    },
+    {
+      "comment": "{\"aiBom:completenessStatus\": \"complete\", \"aiBom:licenseDeclared\": \"NOASSERTION\", \"aiBom:modelCard\": \"MODEL_CARD.md\", \"aiBom:unavailableSpdxAiFields\": [\"suppliedBy\", \"downloadLocation\", \"releaseTime\"], \"aiBom:unsupportedSpdxAiFields\": [\"additionalPurpose\", \"energyConsumption\", \"hyperparameter\", \"metric\", \"safetyRiskAssessment\", \"sensitivePersonalInformation\", \"standardCompliance\"], \"aiBom:warningCount\": 0, \"primaryPurpose\": \"machine-learning-model\", \"summary\": \"Local AI/ML model project evidence collected by ai-bom-generator.\"}",
+      "creationInfo": "_:creation",
+      "name": "example-model",
+      "software_packageVersion": "0.1.0",
+      "spdxId": "urn:aibom:model:root:1b955ef2ccad9ca7f2441b875481c5631d6d559ebf19e79c5a2d363f92eb3625",
+      "type": "ai_AIPackage"
+    },
+    {
+      "completeness": "noAssertion",
+      "creationInfo": "_:creation",
+      "from": "urn:aibom:model:root:1b955ef2ccad9ca7f2441b875481c5631d6d559ebf19e79c5a2d363f92eb3625",
+      "relationshipType": "contains",
+      "spdxId": "urn:aibom:fe08dc84c6546b1a17ad647968206921ae0168874d4a377e476437fdcb856498",
+      "to": [
+        "urn:aibom:cb89d7a9b3d10a93f7695c90d31d0583fe30ce5a115ff961e4776df0e9cbdc60"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creation",
+      "name": "Example",
+      "spdxId": "urn:aibom:81f341ac47b74e6c0458817e505575dbef4b5a281e1b6b4bd977cb4501578350",
+      "type": "Organization"
+    },
+    {
+      "comment": "{\"declaredReferences\": [{\"aiBom:kind\": \"dataset\", \"aiBom:license_declared\": \"NOASSERTION\", \"aiBom:name\": \"example-dataset\", \"aiBom:uri\": \"https://example.invalid/datasets/example\", \"aiBom:version\": \"2026-07\", \"creationInfo\": \"urn:ai-bom-generator:spdx-ai:creation-info\", \"name\": \"example-dataset\", \"spdxId\": \"urn:ai-bom-generator:spdx-ai:dataset:687feb0717c8244e\", \"type\": \"aiBom_Reference\"}, {\"aiBom:kind\": \"dependency\", \"aiBom:path\": \"requirements.lock\", \"aiBom:type\": \"pip\", \"creationInfo\": \"urn:ai-bom-generator:spdx-ai:creation-info\", \"name\": \"pip\", \"spdxId\": \"urn:ai-bom-generator:spdx-ai:dependency:95d6fdf5743c7779\", \"type\": \"aiBom_Reference\"}, {\"aiBom:artifact\": \"evals/result.json\", \"aiBom:kind\": \"eval\", \"aiBom:name\": \"smoke-eval\", \"aiBom:path\": \"evals/result.json\", \"creationInfo\": \"urn:ai-bom-generator:spdx-ai:creation-info\", \"name\": \"smoke-eval\", \"spdxId\": \"urn:ai-bom-generator:spdx-ai:eval:bfcc4052bcc4fac2\", \"type\": \"aiBom_Reference\"}, {\"aiBom:include_content\": \"False\", \"aiBom:kind\": \"prompt\", \"aiBom:name\": \"system-prompt\", \"aiBom:path\": \"prompts/system.txt\", \"creationInfo\": \"urn:ai-bom-generator:spdx-ai:creation-info\", \"name\": \"system-prompt\", \"spdxId\": \"urn:ai-bom-generator:spdx-ai:prompt:2608d21f42fa4149\", \"type\": \"aiBom_Reference\"}, {\"aiBom:kind\": \"training\", \"aiBom:path\": \"train.py\", \"creationInfo\": \"urn:ai-bom-generator:spdx-ai:creation-info\", \"name\": \"train.py\", \"spdxId\": \"urn:ai-bom-generator:spdx-ai:training:3fcbf77eab08a206\", \"type\": \"aiBom_Reference\"}], \"mappingScope\": \"Core/Software/AI; other evidence retained as comments\"}",
+      "creationInfo": "_:creation",
+      "element": [
+        "urn:aibom:b746cb775915f935a0faa89a4cc8485438f74c2d5231dadacf50943d1efcc46c",
+        "urn:aibom:cb89d7a9b3d10a93f7695c90d31d0583fe30ce5a115ff961e4776df0e9cbdc60",
+        "urn:aibom:model:root:1b955ef2ccad9ca7f2441b875481c5631d6d559ebf19e79c5a2d363f92eb3625",
+        "urn:aibom:fe08dc84c6546b1a17ad647968206921ae0168874d4a377e476437fdcb856498",
+        "urn:aibom:81f341ac47b74e6c0458817e505575dbef4b5a281e1b6b4bd977cb4501578350",
+        "urn:aibom:b556d4512495849e207b3d77d19e7bb9940f9fa7483b9476a7b9c6c600ff02f1",
+        "urn:aibom:7228dfccec96f386e530c27df06e110da79dd224edecc56fa2b396c4b0d0c7ba"
+      ],
+      "profileConformance": [
+        "core",
+        "software",
+        "ai"
+      ],
+      "rootElement": [
+        "urn:aibom:model:root:1b955ef2ccad9ca7f2441b875481c5631d6d559ebf19e79c5a2d363f92eb3625"
+      ],
+      "spdxId": "urn:aibom:66a4ff043369c38283de600c9f67d7eff0b8bf0f153d09b6267f9fba24a2dd15",
+      "type": "SpdxDocument"
+    },
+    {
+      "completeness": "noAssertion",
+      "creationInfo": "_:creation",
+      "from": "urn:aibom:model:root:1b955ef2ccad9ca7f2441b875481c5631d6d559ebf19e79c5a2d363f92eb3625",
+      "relationshipType": "hasEvidence",
+      "spdxId": "urn:aibom:b556d4512495849e207b3d77d19e7bb9940f9fa7483b9476a7b9c6c600ff02f1",
+      "to": [
+        "urn:aibom:b746cb775915f935a0faa89a4cc8485438f74c2d5231dadacf50943d1efcc46c"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creation",
+      "name": "ai-bom-generator 1.8.0",
+      "spdxId": "urn:aibom:7228dfccec96f386e530c27df06e110da79dd224edecc56fa2b396c4b0d0c7ba",
+      "type": "Tool"
+    }
+  ]
+}

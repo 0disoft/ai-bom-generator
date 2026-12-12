@@ -45,8 +45,13 @@ The executable warning-report schema lives at
 
 ## Implemented Warning Codes
 
+Use `--fail-on CODE` repeatedly with `check` or `generate` to select codes
+that should cause exit 10. `check --json` groups counts in `warnings_by_code`.
+
 | Code | Category | Fixture or test coverage |
 | --- | --- | --- |
+| `ARTIFACT_TRAVERSAL_LIMIT_EXCEEDED` | Entry budget exceeded and selection discarded. | Artifact traversal tests |
+| `SENSITIVE_CONFIG_KEY` | Config contains a sensitive key. | Sensitive config tests |
 | `MISSING_MODEL_METADATA` | No `[model]` metadata was declared. | `sparse-project` CLI tests |
 | `EMPTY_MODEL_METADATA` | `[model]` exists without scalar metadata. | CLI empty model metadata warning test |
 | `MISSING_ARTIFACT_SELECTION` | No artifact include patterns were declared and discovery was not enabled. | `sparse-project` CLI tests |
@@ -57,11 +62,19 @@ The executable warning-report schema lives at
 | `UNSUPPORTED_DEPENDENCY_FORMAT` | Explicit dependency file uses a format that is not supported for package parsing. | CLI dependency format warning test |
 | `DEPENDENCY_PARSE_FAILED` | Supported dependency file is unreadable or invalid as its declared UTF-8, JSON, TOML, or bounded YAML format. | CLI invalid uv.lock plus Poetry, Pipenv, and conda-lock parser tests |
 | `DEPENDENCY_PARSE_PARTIAL` | Supported dependency file contains skipped directives or malformed entries while retaining valid packages. | CLI malformed requirements plus Poetry, Pipenv, and conda-lock parser tests |
+| `DEPENDENCY_RUN_LIMIT_EXCEEDED` | Combined dependency bytes, package count or artifact hash count exceeded. This and later files retain references only. | Run budget tests |
 | `DEPENDENCY_FILE_LIMIT_EXCEEDED` | Dependency file exceeds a fixed byte, logical-line, or package-count safety limit. | Dependency parser and CLI limit tests |
 | `SKIPPED_SYMLINK` | Symlink artifact or metadata file skipped. | `symlink-escape` fixture family and CLI model-card symlink tests |
 | `MISSING_PROMPTS_REFERENCE_FILE` | Optional prompt file reference could not be read. | `symlink-escape` CLI tests |
 | `MISSING_EVALS_REFERENCE_FILE` | Optional eval file reference could not be read. | CLI stale eval/training reference test |
 | `MISSING_TRAINING_REFERENCE_FILE` | Optional training file reference could not be read. | CLI stale eval/training reference test |
+| `MODEL_METADATA_CONFLICT` | Comparable model fields disagree across sources. All claims are retained. | Model metadata tests |
+| `MODEL_METADATA_INVALID` | Enabled source missing, unsupported, malformed or changed. | Model metadata tests |
+| `MODEL_METADATA_LIMIT_EXCEEDED` | Enabled source exceeds a byte, count or depth budget. | Model metadata tests |
+| `SHARD_INDEX_INVALID` | Shard index missing, invalid, unstable or unsafe. | Shard tests |
+| `SHARD_MISSING` | Indexed file missing or inaccessible. | Shard tests |
+| `SHARD_UNSELECTED` | Existing shard excluded from this model. | Shard tests |
+| `SHARD_DUPLICATE` | Shard selected by several groups for one model. | Shard tests |
 | `MISSING_DATASET_LICENSE` | Dataset license was absent or blank. | `secret-redaction` and warning-policy tests |
 | `UNSUPPORTED_CONFIG_FIELD` | Non-scalar metadata/reference field ignored. | CLI unsupported structured config test |
 | `REDACTION_DISABLED` | `--redaction off` was selected. | `secret-redaction` CLI tests |

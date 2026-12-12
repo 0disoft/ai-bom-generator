@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "statement-check-v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "evidence_id",
+        "artifacts_checked",
+        "status",
+        "exit_code",
+        "manifest_sha256",
+        "binding",
+        "signature"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "ai-bom-statement-check/v1"
+        },
+        "evidence_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "artifacts_checked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "const": "verified"
+        },
+        "exit_code": {
+          "const": 0
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "binding": {
+          "const": "matched"
+        },
+        "signature": {
+          "const": "not-checked"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "status",
+        "exit_code",
+        "error",
+        "role"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "ai-bom-statement-check/v1"
+        },
+        "status": {
+          "const": "failed"
+        },
+        "exit_code": {
+          "enum": [
+            20,
+            30
+          ]
+        },
+        "error": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

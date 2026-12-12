@@ -1,0 +1,38 @@
+{
+  "mappings": {
+    "exports/root/bom.cdx.json": {
+      "artifact:models/model.safetensors": "artifact:518e9c3e28e5ecf337d8815d0ea2bf8c895497cb997b118f604b983088addf44",
+      "dataset:example-dataset": "dataset:91fb6fb0170b91eeea7f7073395e091edfcb25661e3c36fdb5c231fba9dc3bbe",
+      "dependency-package:97047b56195327a6aebb8546": "dependency-package:0407ada044750b0f9be0f1c8bcd88877d2b51f4ea4416877444506d08dfaf3dc",
+      "dependency:pip": "dependency:229e0ffd37eb1736321035d2abd9bbd522f3ea33c81375ef24f674fb4254b1f6",
+      "eval:smoke-eval": "eval:8fa9b5366f8a28f929a24529a726cf47c9d5e76188a4cbf99c21589a0c6c5e52",
+      "prompt:system-prompt": "prompt:d02f4a1a953a289f11da76a76ef1b31aedc7df074f8fe3014cd77e843382fa91",
+      "training:train.py": "training:74cc59a6c16497ef8bd5c678ab4bd6def41c66d6d8c470bab958372b634af150"
+    },
+    "exports/root/bom.spdx-ai.json": {
+      "urn:ai-bom-generator:spdx-ai:artifact:69968a58d8c9a30d": "urn:ai-bom-generator:spdx-ai:136079562d432fbb23eaaf1b95ff41c4b156ec422afea5d12aad9931f070ca63",
+      "urn:ai-bom-generator:spdx-ai:creation-info": "urn:ai-bom-generator:spdx-ai:54f84eb8e7553fe16be2cfbda2ed83f02365f069f0618e2634ad68831514dc13",
+      "urn:ai-bom-generator:spdx-ai:dataset:687feb0717c8244e": "urn:ai-bom-generator:spdx-ai:72cc7589c09da8d61e88bfc46cd065534ee9ce2d805797d7d0265bafe36f7fb4",
+      "urn:ai-bom-generator:spdx-ai:dependency-package:fbd80818d39fd5dc": "urn:ai-bom-generator:spdx-ai:87d1d7eb69911b50d0e6654c9d6a8e32c00bc5e52c1dd50009917973711d0788",
+      "urn:ai-bom-generator:spdx-ai:dependency:95d6fdf5743c7779": "urn:ai-bom-generator:spdx-ai:e3a9d63f651f75a32bd1b9968a7b3e6ce587af1182eb081b5965f2e0cb7fd64f",
+      "urn:ai-bom-generator:spdx-ai:document": "urn:ai-bom-generator:spdx-ai:a14aecc571c03431377f93a24e41d4ad8ba0a1297472cd3194fa7338719ab465",
+      "urn:ai-bom-generator:spdx-ai:eval:bfcc4052bcc4fac2": "urn:ai-bom-generator:spdx-ai:06485bda29a553c8fddae788e585f1ce29a3ca350c0d3d55b9fc2d91b409ea21",
+      "urn:ai-bom-generator:spdx-ai:model": "urn:ai-bom-generator:spdx-ai:model:root:1b955ef2ccad9ca7f2441b875481c5631d6d559ebf19e79c5a2d363f92eb3625",
+      "urn:ai-bom-generator:spdx-ai:prompt:2608d21f42fa4149": "urn:ai-bom-generator:spdx-ai:a348d03183cb0ca573137af47c24b099c39642f19da3c1f3174428e4a7dbf4e0",
+      "urn:ai-bom-generator:spdx-ai:relationship:model-contains-evidence": "urn:ai-bom-generator:spdx-ai:a98de33d233ee471866e9ea1da939d4de6f555e35fc21d019660c90ca66e9614",
+      "urn:ai-bom-generator:spdx-ai:tool": "urn:ai-bom-generator:spdx-ai:c9adf768dc239b15135a47d9f702a498f70944f9eb3aa2706c7b0d43c4fd0543",
+      "urn:ai-bom-generator:spdx-ai:training:3fcbf77eab08a206": "urn:ai-bom-generator:spdx-ai:1758004439ece55b5c00afc658593b36376106c592e7d313e27b4ad37b005253"
+    },
+    "exports/root/bom.spdx.json": {
+      "urn:aibom:spdx:23cedda2f88735b5f92fd4c67caef33292bfeae9293898c708e61b67ee13449f:322dbc1f7856fae661ec6e4aa6cccc046309b491b095f5410038eb2f84d74b1c": "urn:aibom:b746cb775915f935a0faa89a4cc8485438f74c2d5231dadacf50943d1efcc46c",
+      "urn:aibom:spdx:23cedda2f88735b5f92fd4c67caef33292bfeae9293898c708e61b67ee13449f:35d8fd0c25a1ac560c8c933aa37c1a4db680beaa7db644bb609b5f06fb0b82f3": "urn:aibom:cb89d7a9b3d10a93f7695c90d31d0583fe30ce5a115ff961e4776df0e9cbdc60",
+      "urn:aibom:spdx:23cedda2f88735b5f92fd4c67caef33292bfeae9293898c708e61b67ee13449f:9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4": "urn:aibom:model:root:1b955ef2ccad9ca7f2441b875481c5631d6d559ebf19e79c5a2d363f92eb3625",
+      "urn:aibom:spdx:23cedda2f88735b5f92fd4c67caef33292bfeae9293898c708e61b67ee13449f:contains": "urn:aibom:fe08dc84c6546b1a17ad647968206921ae0168874d4a377e476437fdcb856498",
+      "urn:aibom:spdx:23cedda2f88735b5f92fd4c67caef33292bfeae9293898c708e61b67ee13449f:creator": "urn:aibom:81f341ac47b74e6c0458817e505575dbef4b5a281e1b6b4bd977cb4501578350",
+      "urn:aibom:spdx:23cedda2f88735b5f92fd4c67caef33292bfeae9293898c708e61b67ee13449f:document": "urn:aibom:66a4ff043369c38283de600c9f67d7eff0b8bf0f153d09b6267f9fba24a2dd15",
+      "urn:aibom:spdx:23cedda2f88735b5f92fd4c67caef33292bfeae9293898c708e61b67ee13449f:hasEvidence": "urn:aibom:b556d4512495849e207b3d77d19e7bb9940f9fa7483b9476a7b9c6c600ff02f1",
+      "urn:aibom:spdx:23cedda2f88735b5f92fd4c67caef33292bfeae9293898c708e61b67ee13449f:tool": "urn:aibom:7228dfccec96f386e530c27df06e110da79dd224edecc56fa2b396c4b0d0c7ba"
+    }
+  },
+  "schema_version": "1"
+}

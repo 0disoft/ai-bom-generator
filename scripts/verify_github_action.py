@@ -10,6 +10,8 @@ import subprocess
 import sys
 import tempfile
 
+import yaml
+
 import github_action_entrypoint
 
 
@@ -104,6 +106,9 @@ def main(argv: list[str] | None = None) -> int:
         ]
         for case in cases:
             _run_case(case, work / case.name)
+        _run_case(ActionCase("baseline", "tests/fixtures/sparse-project", None, "allow", 10,
+                             "success-with-warnings", "partial"), work / "baseline", work / "clean/bom.cdx.json")
+        _run_bundle_case(work / "bundles")
         _run_relative_output_case(work / "relative-output-paths")
         _run_missing_required_input_case(work / "missing-model-directory")
         _run_stale_cleanup_failure_case(work / "stale-cleanup-failure")
@@ -142,7 +147,6 @@ def _verify_action_metadata() -> None:
     text = ACTION.read_text(encoding="utf-8")
     required_snippets = [
         "using: composite",
-        'version: "0.12.15"',
         'enable-cache: "false"',
         "working-directory: ${{ github.action_path }}",
         "INPUT_MODEL_DIRECTORY",
@@ -165,6 +169,13 @@ def _verify_action_metadata() -> None:
 
     _require_exact_action_pin(text, "actions/setup-python")
     _require_exact_action_pin(text, "astral-sh/setup-uv")
+    steps = yaml.safe_load(text)["runs"]["steps"]
+    uv_versions = [
+        step.get("with", {}).get("version") for step in steps
+        if step.get("uses", "").startswith("astral-sh/setup-uv@")
+    ]
+    if len(uv_versions) != 1 or not re.fullmatch(r"\d+\.\d+\.\d+", str(uv_versions[0])):
+        raise AssertionError("action.yml must pin one exact uv version on setup-uv")
 
     entrypoint_text = ENTRYPOINT.read_text(encoding="utf-8")
     required_entrypoint_snippets = [
@@ -229,7 +240,47 @@ def _verify_external_action_pins() -> None:
         )
 
 
-def _run_case(case: ActionCase, case_root: Path) -> None:
+def _run_bundle_case(root: Path) -> None:
+    root.mkdir()
+    env = {k: v for k, v in os.environ.items() if not k.startswith("INPUT_")}
+    env.update(GITHUB_ACTION_PATH=str(ROOT), GITHUB_WORKSPACE=str(ROOT),
+               RUNNER_TEMP=str(root / "runner"), INPUT_MODEL_DIRECTORY="tests/fixtures/complete-project",
+               INPUT_FORMAT="cyclonedx-json-1.7,spdx-ai", INPUT_BUNDLE="auto",
+               GITHUB_OUTPUT=str(root / "outputs"), GITHUB_STEP_SUMMARY=str(root / "summary"))
+    subprocess.run([sys.executable, str(ENTRYPOINT)], cwd=ROOT, env=env, timeout=180, check=True)
+    first = _read_github_output(root / "outputs")
+    records = json.loads(first["bom-paths"])
+    if len(records) != 2 or not all(Path(record["path"]).is_file() for record in records):
+        raise AssertionError("Missing multi-format bundle files")
+    rules = root / "policy.toml"
+    rules.write_text('[[rules]]\nsubject="model"\nrelationship="contains"\nrequire="artifact.sha256"\n', encoding="utf-8")
+    env.update(INPUT_POLICY=str(rules), INPUT_FAIL_ON_UNKNOWN="true", INPUT_BUNDLE=str(root / "second"), INPUT_BASELINE=first["bundle-path"],
+               INPUT_FORMAT="spdx-ai", INPUT_FAIL_ON_CHANGE="any,moved", GITHUB_OUTPUT=str(root / "comparison"))
+    subprocess.run([sys.executable, str(ENTRYPOINT)], cwd=ROOT, env=env, timeout=180, check=True)
+    second = _read_github_output(root / "comparison")
+    if (second["evidence-id"] != first["evidence-id"] or second["comparison-status"] != "unchanged"
+            or second["evidence-policy-status"] != "allowed" or second["policy-decision"] != "allowed" or second["change-count"] != "0"):
+        raise AssertionError("Bundle evidence changed across formats")
+    rules.write_text('[[rules]]\nsubject="model"\nrequire="model.license_declared"\n', encoding="utf-8")
+    env.update(INPUT_BUNDLE=str(root / "third"), GITHUB_OUTPUT=str(root / "blocked"))
+    result = subprocess.run([sys.executable, str(ENTRYPOINT)], cwd=ROOT, env=env, timeout=180)
+    if result.returncode != 10 or _read_github_output(root / "blocked")["evidence-policy-status"] != "blocked":
+        raise AssertionError("Missing evidence should block strict policy")
+    rules.write_text('schema_version="2"\n[[rules]]\nid="release-license"\nsubject="model"\n'
+                     'require="model.license_declared"\non_unknown="block"\n', encoding="utf-8")
+    env.update(INPUT_REPORT_FORMAT="junit", INPUT_BUNDLE=str(root / "fourth"), INPUT_FAIL_ON_UNKNOWN="false", GITHUB_OUTPUT=str(root / "policy-v2"))
+    result = subprocess.run([sys.executable, str(ENTRYPOINT)], cwd=ROOT, env=env, timeout=180)
+    summary = (root / "summary").read_text(encoding="utf-8")
+    if result.returncode != 10 or "release-license" not in summary or "Affected models: 0" not in summary:
+        raise AssertionError("Missing policy or impact summary")
+    artifact = Path(_read_github_output(root / "policy-v2")["report-path"])
+    if not artifact.is_relative_to(root / "runner") or "<failure" not in artifact.read_text(encoding="utf-8"):
+        raise AssertionError("Missing blocked JUnit report")
+    if "### Models" not in summary or "Decision" not in summary:
+        raise AssertionError("Missing model and rule detail")
+
+
+def _run_case(case: ActionCase, case_root: Path, baseline: Path | None = None) -> None:
     case_root.mkdir(parents=True)
     github_output = case_root / "github-output.txt"
     runner_temp = case_root / "runner-temp"
@@ -259,6 +310,9 @@ def _run_case(case: ActionCase, case_root: Path) -> None:
             "GITHUB_WORKSPACE": str(ROOT),
             "GITHUB_OUTPUT": str(github_output),
             "RUNNER_TEMP": str(runner_temp),
+            "INPUT_BASELINE": str(baseline) if baseline else "",
+            "INPUT_FAIL_ON_CHANGE": "artifact,dependency-removal" if baseline else "",
+            "GITHUB_STEP_SUMMARY": str(case_root / "step.md"),
             "INPUT_MODEL_DIRECTORY": model_directory,
             "INPUT_CONFIG": config or "",
             "INPUT_FORMAT": case.format or "",
@@ -287,12 +341,18 @@ def _run_case(case: ActionCase, case_root: Path) -> None:
     if not github_output.is_file() or github_output.stat().st_size == 0:
         raise AssertionError(f"{case.name} did not create non-empty file: {github_output}")
     outputs = _read_github_output(github_output)
+    if baseline:
+        if outputs.get("comparison-status") != "blocked" or int(outputs["change-count"]) < 1:
+            raise AssertionError("Baseline policy did not block changed evidence")
+        summary_text = (case_root / "step.md").read_text(encoding="utf-8")
+        if "removed" not in summary_text or "model.safetensors" in summary_text:
+            raise AssertionError("Expected a counts-only Step Summary")
     if output is None:
         output = Path(outputs.get("bom-path", ""))
         warning_report = Path(outputs.get("warning-report-path", ""))
         summary = Path(outputs.get("summary-path", ""))
         manifest = Path(outputs.get("manifest-path", ""))
-    assert manifest is not None
+    assert manifest is not None and warning_report is not None and summary is not None
     for path in (output, warning_report, summary, manifest, github_output):
         if not path.is_file() or path.stat().st_size == 0:
             raise AssertionError(f"{case.name} did not create non-empty file: {path}")

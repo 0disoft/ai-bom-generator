@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
+from itertools import batched
 from dataclasses import dataclass, field
 import fnmatch
 from functools import lru_cache
@@ -8,7 +11,7 @@ from pathlib import Path
 
 from ai_bom_generator.config import LoadedConfig
 from ai_bom_generator.config.artifact_options import LIMIT_CEILINGS
-from ai_bom_generator.domain.artifact import ModelArtifact
+from ai_bom_generator.domain.artifact import ModelArtifact, Ownership
 from ai_bom_generator.domain.source_location import SourceLocation
 from ai_bom_generator.domain.warning import Warning
 from ai_bom_generator.errors import CollectorError, InvalidInputError
@@ -64,7 +67,40 @@ class ArtifactTraversalLimit(Exception):
     pass
 
 
-def collect_artifacts(config: LoadedConfig, policy: PathPolicy, warnings: list[Warning]) -> list[ModelArtifact]:
+@dataclass
+class ArtifactEstimate:
+    count: int = 0
+    total_bytes: int = 0
+    header_paths: list[str] = field(default_factory=list)
+    sizes: dict[str, int] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class _HashJob:
+    path: Path
+    relative: str
+    size: int
+    spec: _ArtifactPatternSpec
+
+
+def _hash_job(job: _HashJob, config: LoadedConfig) -> ModelArtifact:
+    snapshot = sha256_file_snapshot(job.path)
+    if snapshot.size != job.size:
+        raise CollectorError(f"Artifact size changed after selection: {job.relative}", "hash")
+    return ModelArtifact(
+        path=job.relative, size=snapshot.size, digest=snapshot.digest,
+        digest_algorithm=snapshot.digest_algorithm, identity=snapshot.identity, selected_by=job.spec.pattern,
+        source=_source(config, job.spec.source_field),
+    )
+
+
+def collect_artifacts(
+    config: LoadedConfig, policy: PathPolicy, warnings: list[Warning],
+    *, estimate: ArtifactEstimate | None = None, hash_workers: int = 1,
+) -> list[ModelArtifact]:
+    """In estimate mode record only selected sizes, never create unhashed evidence."""
+    if not 1 <= hash_workers <= 4:
+        raise InvalidInputError("Hash workers must be between 1 and 4.", "input")
     artifacts_config = config.get_table("artifacts")
     limits = artifacts_config.get("limits", {})
     match_limit = limits.get("matches_per_pattern", _MAX_ARTIFACT_MATCHES_PER_PATTERN)
@@ -109,6 +145,8 @@ def collect_artifacts(config: LoadedConfig, policy: PathPolicy, warnings: list[W
     )
     try:
         pattern_results = _scan_candidate_artifact_paths(policy.root, specs, match_limit, scan_limit)
+    except OSError as exc:
+        raise CollectorError(f"Could not scan artifact directory: {exc}", "artifact") from exc
     except ArtifactTraversalLimit:
         warnings.append(Warning(
             code="ARTIFACT_TRAVERSAL_LIMIT_EXCEEDED",
@@ -120,6 +158,7 @@ def collect_artifacts(config: LoadedConfig, policy: PathPolicy, warnings: list[W
         return []
 
     selected: list[ModelArtifact] = []
+    jobs: list[_HashJob] = []
     selected_paths: set[str] = set()
     selected_bytes = 0
     discovery_matched = False
@@ -201,6 +240,20 @@ def collect_artifacts(config: LoadedConfig, policy: PathPolicy, warnings: list[W
                     spec.source_field,
                 ):
                     continue
+                if estimate is not None:
+                    selected_paths.add(relative_path)
+                    selected_bytes += artifact_bytes
+                    if config.get_table("metadata").get("artifact_headers") and resolved.suffix.lower() in (".safetensors", ".gguf"):
+                        estimate.header_paths.append(relative_path)
+                    estimate.sizes[relative_path] = artifact_bytes
+                    estimate.count = len(selected_paths)
+                    estimate.total_bytes = selected_bytes
+                    continue
+                if hash_workers > 1:
+                    jobs.append(_HashJob(resolved, relative_path, artifact_bytes, spec))
+                    selected_paths.add(relative_path)
+                    selected_bytes += artifact_bytes
+                    continue
                 snapshot = sha256_file_snapshot(resolved)
                 if _artifact_exceeds_single_file_budget(
                     config,
@@ -226,7 +279,7 @@ def collect_artifacts(config: LoadedConfig, policy: PathPolicy, warnings: list[W
                         path=relative_path,
                         size=snapshot.size,
                         digest=snapshot.digest,
-                        digest_algorithm=snapshot.digest_algorithm,
+                        digest_algorithm=snapshot.digest_algorithm, identity=snapshot.identity,
                         selected_by=spec.pattern,
                         source=_source(config, spec.source_field),
                     )
@@ -245,6 +298,11 @@ def collect_artifacts(config: LoadedConfig, policy: PathPolicy, warnings: list[W
                 remediation="Add explicit [artifacts].include patterns or place model artifacts under supported extensions.",
             )
         )
+    if jobs:
+        with ThreadPoolExecutor(max_workers=hash_workers) as pool:
+            for batch in batched(jobs, hash_workers):
+                futures = [pool.submit(_hash_job, job, config) for job in batch]
+                selected.extend(future.result() for future in futures)
     return selected
 
 
@@ -299,7 +357,7 @@ def _scan_candidate_artifact_paths(
                     if result.limit_exceeded or not _matches_glob(relative, result.spec.pattern):
                         continue
                     entry = current / item.name
-                    if _is_excluded(entry, root, result.spec.excludes):
+                    if any(_matches_glob(relative, pat) for pat in result.spec.excludes):
                         continue
                     if len(result.matches) >= match_limit:
                         result.matches.clear()
@@ -387,11 +445,6 @@ def _artifact_size(path: Path) -> int:
         raise CollectorError(f"Failed to stat artifact {path}: {exc}", "artifact") from exc
 
 
-def _is_excluded(path: Path, root: Path, excludes: tuple[str, ...]) -> bool:
-    relative = path.relative_to(root).as_posix()
-    return any(_matches_glob(relative, pattern) for pattern in excludes)
-
-
 def _is_excluded_subtree(path: Path, root: Path, excludes: tuple[str, ...]) -> bool:
     relative = path.relative_to(root).as_posix()
     return any(_matches_glob(relative, pattern) for pattern in excludes)
@@ -402,6 +455,9 @@ def _matches_glob(relative_path: str, pattern: str) -> bool:
     if not pattern_parts:
         return False
     path_parts = tuple(part for part in relative_path.replace("\\", "/").split("/") if part)
+
+    if len(pattern_parts) == 2 and pattern_parts[0] == "**" and pattern_parts[1] != "**":
+        return bool(path_parts) and fnmatch.fnmatchcase(path_parts[-1], pattern_parts[1])
 
     pattern_index = path_index = 0
     globstar = -1
@@ -439,3 +495,34 @@ def _glob_parts(pattern: str) -> tuple[str, ...]:
 def _source(config: LoadedConfig, field: str) -> SourceLocation:
     path = config.path.as_posix() if config.path else "<inline-defaults>"
     return SourceLocation(path=path, field=field)
+
+
+def resolve_ownership(config: LoadedConfig, paths: Iterable[str], overlaps: list[dict] | None = None) -> Ownership:
+    """Bind each selected file once, keeping every matching declaration."""
+    if config.graph:
+        models = config.graph["models"]
+        groups = config.graph.get("artifacts", [])
+    else:
+        models = [{"id": "root"}]
+        groups = [{"id": "weights", "owner": "root", "include": config.get_table("artifacts").get("include", [])}]
+    ownership = {}
+    for path in paths:
+        members, matches = [], []
+        for group in groups:
+            if overlaps is None:
+                if not any(_matches_glob(path, pat) for pat in group["include"]):
+                    continue
+            else:
+                patterns = [pat for pat in group["include"] if _matches_glob(path, pat)]
+                if not patterns:
+                    continue
+                matches.extend({"group": group["id"], "pattern": pat} for pat in patterns)
+            members.append((group["owner"], group["id"]))
+        if not members:
+            if len(models) != 1:
+                raise InvalidInputError("Cannot infer artifact owner.", "config")
+            members.append((models[0]["id"], models[0]["id"]))
+        ownership[path] = tuple(members)
+        if overlaps is not None and len(matches) > 1:
+            overlaps.append({"path": path, "matches": matches})
+    return ownership

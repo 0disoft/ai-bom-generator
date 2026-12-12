@@ -2,7 +2,7 @@
   "partitions": [
     {
       "edges": [],
-      "inputHash": "e1932eacb31df0d1e42b990fa06642f8a3bfe35e8dca27e9e193ca5fbb0999e5",
+      "inputHash": "ccba9c299542792f53169a8435cdc4beddcc49508a075fe66f75fc039ac9590f",
       "key": "card:ai-bom-generator/aibom.app.generation",
       "nodes": [
         {
@@ -23,15 +23,44 @@
             "visibility": null
           },
           "repositoryId": "ai-bom-generator",
-          "role": "Orchestrate one local evidence collection and BOM export run, validate output destinations, and publish an atomic output set.",
+          "role": "Prepare local preflight and generation runs, enforce warning policy, and publish validated output sets.",
           "semanticId": "aibom.app.generation"
         }
       ],
-      "outputHash": "e30bcfcfcab915197e02bf47cbe941edd3fdfbc4a99e2fd67d2cab0e25472ce9"
+      "outputHash": "50857689203e06fa8846ee49a86f2ac2bc60f5c79df3e31a4eeccbe9ec8b6533"
     },
     {
       "edges": [],
-      "inputHash": "e394f800ad6fe29fb91603f4a4ff627c38c1afa023eacaa4be495bc062ebb6bd",
+      "inputHash": "54a671513e6b3f4e8d91347f9223266d0d88908280e91fbe17cedc94fdab5f4c",
+      "key": "card:ai-bom-generator/aibom.bundle.store",
+      "nodes": [
+        {
+          "definitions": [],
+          "external": false,
+          "key": "ai-bom-generator/aibom.bundle.store",
+          "location": {
+            "declarationLine": null,
+            "endLine": 9,
+            "exported": null,
+            "kind": null,
+            "language": null,
+            "path": "src/ai_bom_generator/bundle/store.py",
+            "receiver": null,
+            "signature": null,
+            "startLine": 1,
+            "symbol": null,
+            "visibility": null
+          },
+          "repositoryId": "ai-bom-generator",
+          "role": "Publish and verify portable evidence bundles with scoped exports, relative paths and a committed manifest.",
+          "semanticId": "aibom.bundle.store"
+        }
+      ],
+      "outputHash": "34b46535660a1b5409db758c559ccdf0f5ed44c849c2478c4611f22d44e12b3a"
+    },
+    {
+      "edges": [],
+      "inputHash": "7e4059cb658044c8d904dbdda750a50af41be06f6fc261432fbbb933b8f00002",
       "key": "card:ai-bom-generator/aibom.cli.command",
       "nodes": [
         {
@@ -52,15 +81,15 @@
             "visibility": null
           },
           "repositoryId": "ai-bom-generator",
-          "role": "Parse the ai-bom generate command, normalize output options, redact terminal failures, and return stable process exit codes.",
+          "role": "Parse CLI commands including verify, attest, review, report and inspect, redact errors and return stable exit codes.",
           "semanticId": "aibom.cli.command"
         }
       ],
-      "outputHash": "875fd2594afd3c0ff73838b96d2280e5f2b1ef1932cd79ceac4cfdb6b80b8238"
+      "outputHash": "6cad3cca724e1c54643b0d56a90f0d6368084bab994ea23e9ab1c341fa731d1b"
     },
     {
       "edges": [],
-      "inputHash": "f01d6bf82a4e743350505df48097314767ce07268acc2f0d3e3b118caadd2422",
+      "inputHash": "658cccd3bb9bd264ccd419615100e99518d5817130ba4dace54ab32f27ad8ce9",
       "key": "card:ai-bom-generator/aibom.config.loading",
       "nodes": [
         {
@@ -81,15 +110,15 @@
             "visibility": null
           },
           "repositoryId": "ai-bom-generator",
-          "role": "Discover or load an in-root aibom.toml file under size and reference budgets, then validate config schema version 1.",
+          "role": "Discover or load an in-root aibom.toml file under size and reference budgets, then validate config schema versions 1, 2 and 2.1.",
           "semanticId": "aibom.config.loading"
         }
       ],
-      "outputHash": "8c42da3d8ffabbbb7ac5803629edd89db16daaefaa7b337c9898f9617d384d0a"
+      "outputHash": "e55cf945e1b9be72d30980f76f8b8c282d4c1a34cb7d3c086ff032b9e49378db"
     },
     {
       "edges": [],
-      "inputHash": "551b59f6d4532c86987388f4845acc1bc25e427af4129151101ef4e302de378c",
+      "inputHash": "afea07da382af03cf8832fb0b9a8224be7cd924e120c7471e1b4b06f7d2fbf8d",
       "key": "card:ai-bom-generator/aibom.dependencies.files",
       "nodes": [
         {
@@ -118,7 +147,7 @@
     },
     {
       "edges": [],
-      "inputHash": "7f31cc997a4d77b81343b454358b9aed05e226c9d627467470e216dcb3ec73d0",
+      "inputHash": "b94bfefc6edef0eae2e709a4c18591b6c021d0893e11c79f87048266be280544",
       "key": "card:ai-bom-generator/aibom.evidence.pipeline",
       "nodes": [
         {
@@ -147,7 +176,7 @@
     },
     {
       "edges": [],
-      "inputHash": "5a5d96d3a315c75b4e76bbd4ecdd4f4befc032ec6c8e376004f56ff5141612d1",
+      "inputHash": "714ba6b8ec04941c93b0acc9419791dcd073c9f528fe4c4619f63fea61bcaeb8",
       "key": "card:ai-bom-generator/aibom.export.cyclonedx",
       "nodes": [
         {
@@ -176,7 +205,7 @@
     },
     {
       "edges": [],
-      "inputHash": "3e19aab0ea32d5937e582e75e30fc0f63f50b1d29667889b205349e120480c3b",
+      "inputHash": "0c0d3d01bbc02feb65ade3290a7967e14c6adcc01d1404a0d6cb1ba6e463f95b",
       "key": "card:ai-bom-generator/aibom.export.spdx-ai",
       "nodes": [
         {
@@ -205,7 +234,7 @@
     },
     {
       "edges": [],
-      "inputHash": "a6e48438d81078e541b287df0e641ceeb46be8722ab14f7e92ed13e5c0457e80",
+      "inputHash": "95aadcaac93928287c6313094512d94e83c6500cb55b70415dc4534d185c8416",
       "key": "card:ai-bom-generator/aibom.security.path-policy",
       "nodes": [
         {
@@ -234,6 +263,6 @@
     }
   ],
   "repositoryId": "ai-bom-generator",
-  "resolutionHash": "16f4a3547f70125eac390daaa4d5662ec53220d6806a5b312074e44ec2985a4e",
+  "resolutionHash": "d5925b60e48c1ea1ca452a946eb9daa22968316ce9d94a98bba0cbfaa93f3f44",
   "schemaVersion": 1
 }

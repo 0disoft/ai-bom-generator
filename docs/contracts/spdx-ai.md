@@ -102,12 +102,22 @@ date/time with seconds and timezone; UTC normalization is deterministic.
 `--document-created` overrides only the timestamp, including when the config
 omits it. No clock, login identity, Git author or environment variable is inferred.
 Missing or invalid metadata fails before evidence collection or output replacement.
-The flag is rejected for other formats.
+The flag requires this format among the selected outputs.
 
 Model, observed artifact files and parsed dependency packages map to AI Package,
 Software File and Software Package. SHA-256 artifact digests use Core Hash;
-model-to-file containment and model-to-dependency relationships use
-`completeness=noAssertion`. Missing package versions are omitted.
+model-to-file containment and model-to-package relationships use
+`completeness=noAssertion`. As of v0.11.0, parsed packages are linked by
+`hasEvidence`. Consumers previously reading `dependsOn` should use this edge
+for lockfile evidence only. Installation and runtime use are unknown.
+Missing package versions are omitted.
+
+The compatible exporter reads normalized evidence directly. Explicit scalar
+`[model]` values for `domain`, `limitation`, `information_about_training` and
+`information_about_application` populate the corresponding AI properties.
+An explicit public PyPI registry and a valid public version allow a
+`packageUrl` external identifier. The preview retains its existing fields.
+
 Extra model/package/artifact evidence is retained as redacted JSON text in
 `comment`. Other declared references are retained in the document comment,
 not falsely promoted to Dataset, Build, licensing or Security profile elements.

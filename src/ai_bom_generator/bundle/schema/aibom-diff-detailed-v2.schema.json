@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "diff-detailed-v2",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "exit_code",
+        "status",
+        "previous",
+        "current",
+        "counts",
+        "changes",
+        "impact"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "enum": [
+            "ai-bom-diff-detailed/v2"
+          ]
+        },
+        "exit_code": {
+          "enum": [
+            0,
+            10
+          ]
+        },
+        "status": {
+          "enum": [
+            "unchanged",
+            "changed",
+            "blocked"
+          ]
+        },
+        "previous": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "current": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "category",
+              "name",
+              "change"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "enum": [
+                  "metadata",
+                  "artifact",
+                  "reference",
+                  "dependency"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "change": {
+                "enum": [
+                  "added",
+                  "removed",
+                  "changed",
+                  "moved",
+                  "updated",
+                  "content-changed",
+                  "origin-changed",
+                  "relationship-changed",
+                  "evidence-lost",
+                  "conflict-introduced"
+                ]
+              },
+              "before": {},
+              "after": {},
+              "path": {
+                "type": "string"
+              },
+              "owner": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "logical_id": {
+                "type": "string"
+              },
+              "content_id": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "edge": {
+                "type": "object",
+                "required": [
+                  "from",
+                  "to",
+                  "type"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  },
+                  "type": {
+                    "enum": [
+                      "derived-from",
+                      "contains",
+                      "trained-on",
+                      "evaluated-with",
+                      "depends-on",
+                      "generated-by"
+                    ]
+                  }
+                }
+              },
+              "evidence_id": {
+                "type": "string"
+              },
+              "operation": {
+                "enum": [
+                  "added",
+                  "removed"
+                ]
+              }
+            }
+          }
+        },
+        "impact": {
+          "type": "object",
+          "properties": {
+            "model_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "models": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  },
+                  "scope": {
+                    "enum": [
+                      "direct",
+                      "indirect"
+                    ]
+                  },
+                  "paths": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "snapshot": {
+                          "enum": [
+                            "previous",
+                            "current"
+                          ]
+                        },
+                        "scope": {
+                          "enum": [
+                            "direct",
+                            "indirect"
+                          ]
+                        },
+                        "path": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                          }
+                        },
+                        "relationships": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "change_indexes": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        }
+                      },
+                      "additionalProperties": false,
+                      "required": [
+                        "snapshot",
+                        "scope",
+                        "path",
+                        "relationships",
+                        "change_indexes"
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "scope",
+                  "paths"
+                ]
+              }
+            },
+            "unattributed": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "model_count",
+            "models",
+            "unattributed"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "exit_code",
+        "status",
+        "error",
+        "role"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "enum": [
+            "ai-bom-diff-detailed/v2"
+          ]
+        },
+        "exit_code": {
+          "enum": [
+            20
+          ]
+        },
+        "status": {
+          "enum": [
+            "failed"
+          ]
+        },
+        "error": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

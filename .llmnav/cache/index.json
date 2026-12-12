@@ -7,25 +7,26 @@
         "evidence collector internals"
       ],
       "hashes": {
-        "body": "ec02d1b0265a18a906415a6ef1363f92b3b23da4462a775c79adaa174ec35c13",
-        "semantic": "5d6dea3e29db94574608b8ec17f273ce7ef7e116b34fc78aa2bb6915d9706c31",
-        "structure": "1af7198bc1d5b698342071d8aef086bb6012f1d05843975f8495afd079f0af67"
+        "body": "0b714ce283cc24e8a60ec57f46ed1c327e53b56c473ff6979b6ede48da510772",
+        "semantic": "1c5a1f4c35f19973de2a615565c9fcc636ce43aaefdb070777a987a68831bace",
+        "structure": "27da216c5e91c529ded459041bcd5e5c8e608cfd38c1fc61eb06c43dce5030d9"
       },
       "id": "aibom.app.generation",
       "imports": [
         "__future__",
+        "ai_bom_generator.bundle.graph",
+        "ai_bom_generator.bundle.store",
         "ai_bom_generator.collectors",
+        "ai_bom_generator.collectors.pipeline",
         "ai_bom_generator.config",
         "ai_bom_generator.config.artifact_options",
-        "ai_bom_generator.config.spdx_document",
-        "ai_bom_generator.domain.evidence",
+        "ai_bom_generator.domain.warning",
         "ai_bom_generator.errors",
-        "ai_bom_generator.exporters.cyclonedx_json",
-        "ai_bom_generator.exporters.spdx_ai",
-        "ai_bom_generator.exporters.spdx_json",
+        "ai_bom_generator.exporters.registry",
         "ai_bom_generator.reporting",
         "ai_bom_generator.reporting.json_writer",
         "ai_bom_generator.security",
+        "collections",
         "dataclasses",
         "pathlib",
         "sys",
@@ -48,11 +49,12 @@
         "visibility": null
       },
       "owns": [
-        "generation use case",
+        "preflight and generation",
         "exporter selection",
+        "warning policy",
         "output set validation"
       ],
-      "role": "Orchestrate one local evidence collection and BOM export run, validate output destinations, and publish an atomic output set.",
+      "role": "Prepare local preflight and generation runs, enforce warning policy, and publish validated output sets.",
       "scope": "module",
       "search": [
         "generate ai bom",
@@ -68,22 +70,45 @@
         "exporter mapping"
       ],
       "hashes": {
-        "body": "4f4c5e53a7c7b415f23bb76115e69173e8f76b35a57a529c71a4a7c94cc6275d",
-        "semantic": "8400200ade5a40ad427a0c567c414df7575c75a7a4a910f3e0ef4d184a12edc2",
-        "structure": "d7b3f7226f9676d24cf35ccbf5ed78e66f3d2dc96c7f2e75ef1f76f930f51580"
+        "body": "58a053698e94eac206c646f5529be5bbf3d2e5776238a0f9a8609781154c76a0",
+        "semantic": "6a9bc005396b8a5c5c322d0a52ea813f830697d432146161e61dbe62739d046a",
+        "structure": "88ffa4497506c4e43671837d95ea5a39d14c0f613b76a4ae2819238dd22ba660"
       },
       "id": "aibom.cli.command",
       "imports": [
         "__future__",
         "ai_bom_generator",
         "ai_bom_generator.app",
+        "ai_bom_generator.bundle.attestation",
+        "ai_bom_generator.bundle.cache",
+        "ai_bom_generator.bundle.compare",
+        "ai_bom_generator.bundle.compose",
+        "ai_bom_generator.bundle.coverage",
+        "ai_bom_generator.bundle.detailed",
+        "ai_bom_generator.bundle.lineage",
+        "ai_bom_generator.bundle.mapping",
+        "ai_bom_generator.bundle.migration",
+        "ai_bom_generator.bundle.policy",
+        "ai_bom_generator.bundle.recollect",
+        "ai_bom_generator.bundle.review",
+        "ai_bom_generator.bundle.store",
         "ai_bom_generator.completion",
+        "ai_bom_generator.domain.warning",
         "ai_bom_generator.errors",
+        "ai_bom_generator.exporters.registry",
+        "ai_bom_generator.onboarding",
         "ai_bom_generator.reporting",
+        "ai_bom_generator.reporting.json_writer",
+        "ai_bom_generator.review.diff",
+        "ai_bom_generator.review.io",
+        "ai_bom_generator.review.verify",
         "ai_bom_generator.security",
         "argparse",
+        "itertools",
+        "json",
         "pathlib",
-        "sys"
+        "sys",
+        "typing"
       ],
       "invariant": [
         "Expected failures retain stable exit codes and terminal error text is strictly redacted before display."
@@ -106,7 +131,7 @@
         "error report routing",
         "process exit codes"
       ],
-      "role": "Parse the ai-bom generate command, normalize output options, redact terminal failures, and return stable process exit codes.",
+      "role": "Parse CLI commands including verify, attest, review, report and inspect, redact errors and return stable exit codes.",
       "scope": "module",
       "search": [
         "ai-bom generate cli",
@@ -122,13 +147,14 @@
         "evidence collection"
       ],
       "hashes": {
-        "body": "2241577571e67062864a99b3195bfa53988651b27033ed30c01d05ba45c1dfce",
-        "semantic": "942e3e4595f18335ed9196e073529cef80a01c5eeaa739fe8b9813059d11f087",
-        "structure": "5410d618f3224321552c98a006b1f7517cf96a7251299ca960a73474539b48ff"
+        "body": "3e21308fe69b3d0ee40d9aef2bc4da1a6cfa1ca69d9a18bf77e5b1532568a4c2",
+        "semantic": "bac16a1c09a57c131b9b92b346b45676c08cb5bb7dcf9d012b6f115a19ff59c3",
+        "structure": "0776409b4009a49d3a2c80f26d9629f4cf82e3a6cb8da570bf8147bebc0d439b"
       },
       "id": "aibom.config.loading",
       "imports": [
         "__future__",
+        "ai_bom_generator.config.graph",
         "ai_bom_generator.errors",
         "ai_bom_generator.security.file_io",
         "ai_bom_generator.security.path_policy",
@@ -161,7 +187,7 @@
         "bounded TOML loading",
         "config schema validation"
       ],
-      "role": "Discover or load an in-root aibom.toml file under size and reference budgets, then validate config schema version 1.",
+      "role": "Discover or load an in-root aibom.toml file under size and reference budgets, then validate config schema versions 1, 2 and 2.1.",
       "scope": "module",
       "search": [
         "load aibom config",
@@ -177,15 +203,17 @@
         "automatic file discovery"
       ],
       "hashes": {
-        "body": "0bcf19f6c948bdf41e61a735640e5f44dc7647ad6db68aa5a0afdb688cad9308",
+        "body": "9035d2900040a89e6ed845778b437edbaa00f9120a36efebe666bee08f132db3",
         "semantic": "b7b3fa042a829ff5a6637eba7103cd790c62b1e7808fd81ed8cc0b144ff4d890",
-        "structure": "5c5ea39540e161e1a4178ad838565150178a0da4db7b0ed83eecb7886940bcfa"
+        "structure": "7a55244363b596f2cf1df09a2cdc865337e00c27c85369f3ef0cf4d7d2c687a2"
       },
       "id": "aibom.dependencies.files",
       "imports": [
         "__future__",
         "ai_bom_generator.collectors.dependency_parsers",
         "ai_bom_generator.security",
+        "dataclasses",
+        "fnmatch",
         "os",
         "pathlib",
         "typing"
@@ -227,29 +255,27 @@
         "network enrichment"
       ],
       "hashes": {
-        "body": "e87db16c835104b1793f8aeb11d75dd5e81fa89398cb6fc4754a51e7ae41d63e",
+        "body": "9fa58e9174ee787bf96f975669dc02d7805b52be569b7bc94187c79a18be59ff",
         "semantic": "e381f4bf724e5f59fc774e82a067cf3b2b9c63f038382bee1d302d8c92201738",
-        "structure": "aab1035af3651c0e100625331d9728bb5b29c9dcccdaaab4d1ff5ca5e34bd54f"
+        "structure": "a62f6c2382d505f76952ce8d1b15a14f3bc043313aec61739d295507ff0aea37"
       },
       "id": "aibom.evidence.pipeline",
       "imports": [
         "__future__",
         "ai_bom_generator.collectors.artifacts",
-        "ai_bom_generator.collectors.dependency_files",
+        "ai_bom_generator.collectors.dependencies",
         "ai_bom_generator.collectors.generation_marker",
+        "ai_bom_generator.collectors.git",
+        "ai_bom_generator.collectors.model",
+        "ai_bom_generator.collectors.model_metadata",
+        "ai_bom_generator.collectors.references",
         "ai_bom_generator.config",
+        "ai_bom_generator.config.graph",
         "ai_bom_generator.config.sensitive_keys",
-        "ai_bom_generator.domain.dependency",
         "ai_bom_generator.domain.evidence",
-        "ai_bom_generator.domain.reference",
-        "ai_bom_generator.domain.source_location",
         "ai_bom_generator.domain.warning",
-        "ai_bom_generator.errors",
         "ai_bom_generator.security",
-        "os",
-        "pathlib",
-        "re",
-        "typing"
+        "dataclasses"
       ],
       "invariant": [
         "Collection remains local and returns deterministically sorted evidence without mutating the target model directory."
@@ -288,9 +314,9 @@
         "output file writing"
       ],
       "hashes": {
-        "body": "51c1e5f6036be8d41c35c33aa74e314b9e6d3e4bc046eda6aaf2a2683ff3fcb2",
+        "body": "557fa82289db1cd486d17c181c90a902e17ef6680c3d5e2073fc7f06f0373f82",
         "semantic": "df828cac12842dc13d9a9d6b492b9b18f83bfe13436ac0056609f1cb025f13c5",
-        "structure": "29b7132d2687240e4bc1d5264d0663c222ef281b16e8bff632c93cec9c26d511"
+        "structure": "2c4086788b713ce24c55ffa1a7053fcac5c2b766124dc100b7057615dd23564d"
       },
       "id": "aibom.export.cyclonedx",
       "imports": [
@@ -299,8 +325,12 @@
         "ai_bom_generator.domain.evidence",
         "ai_bom_generator.errors",
         "ai_bom_generator.exporters.cyclonedx_schema",
+        "ai_bom_generator.exporters.package_identity",
         "ai_bom_generator.security",
-        "hashlib"
+        "hashlib",
+        "json",
+        "re",
+        "urllib.parse"
       ],
       "invariant": [
         "Every emitted component has a unique stable bom-ref and the redacted document passes the bundled CycloneDX 1.7 schema."
@@ -339,9 +369,9 @@
         "evidence collection"
       ],
       "hashes": {
-        "body": "31fc8c3871a8b28882aee9f02ad4b216954f26bbb0daf536464b2858a7a0ce6a",
+        "body": "910733db63e44b6c08868a3655590a2c7426ac35b96cc62966ad766d92bdb39f",
         "semantic": "1ed0c86b48fbc2546cec09c91cc3361b4f1a4c1e06f4e80d502562a86e6176a1",
-        "structure": "e2b2bc944dffa08841629a601dac6c15c4cee320abc01eccdfa2edc0ff299d6a"
+        "structure": "2841cbe0f58f14bcf22d73863a132a748e7ef63975033dc93fdca08f6fb3c1ea"
       },
       "id": "aibom.export.spdx-ai",
       "imports": [
@@ -349,11 +379,10 @@
         "ai_bom_generator",
         "ai_bom_generator.domain.dependency",
         "ai_bom_generator.domain.evidence",
-        "ai_bom_generator.domain.reference",
         "ai_bom_generator.errors",
+        "ai_bom_generator.exporters.spdx_common",
         "ai_bom_generator.security",
         "ai_bom_generator.validation",
-        "hashlib",
         "importlib"
       ],
       "invariant": [
@@ -393,7 +422,7 @@
         "output writing"
       ],
       "hashes": {
-        "body": "6a3a8586da6cbd15c0211d381150cefc243839daa18d03c70f28a3b3d6e71eef",
+        "body": "589c70cf70c1d11957e3b2cc52e9e63ab832ddbb996033b2b5b37eb332b3f9af",
         "semantic": "e0b68ae205582fe476de5af64b4e043dc387108d36cb9093d0064238b352521b",
         "structure": "032f279551c24b4714bca128a2dd1ef360fe7c792c99a9b9b20f38962ab2729d"
       },
@@ -432,11 +461,68 @@
         "output outside model directory"
       ],
       "stability": "architecture"
+    },
+    {
+      "boundaries": [],
+      "excludes": [
+        "model collection",
+        "command option precedence"
+      ],
+      "hashes": {
+        "body": "6a938affefc3163328769acef98cf59495691c58616357c6a6dea25f7f92e1f8",
+        "semantic": "af5d71f8e099fc4705b4ae3cd111bd72ae4c21f18f46fa4f1cad9bb4e1c9d79d",
+        "structure": "cd47043d64cc5f99c84859b75c6c6eac15b02c74f48b9a6b728f4e183a4ed7da"
+      },
+      "id": "aibom.bundle.store",
+      "imports": [
+        "ai_bom_generator",
+        "ai_bom_generator.bundle.graph",
+        "ai_bom_generator.bundle.projection",
+        "ai_bom_generator.config.graph",
+        "ai_bom_generator.errors",
+        "ai_bom_generator.exporters.registry",
+        "ai_bom_generator.reporting.json_writer",
+        "ai_bom_generator.review.bom",
+        "ai_bom_generator.review.io",
+        "ai_bom_generator.review.verify",
+        "ai_bom_generator.validation",
+        "pathlib",
+        "uuid"
+      ],
+      "invariant": [
+        "Every exported subject must agree with the canonical artifact observations before publication and review."
+      ],
+      "location": {
+        "declarationLine": null,
+        "endLine": 9,
+        "exported": null,
+        "kind": null,
+        "language": null,
+        "path": "src/ai_bom_generator/bundle/store.py",
+        "receiver": null,
+        "signature": null,
+        "startLine": 1,
+        "symbol": null,
+        "visibility": null
+      },
+      "owns": [
+        "bundle contracts",
+        "evidence identity checks",
+        "portable publication and verification"
+      ],
+      "role": "Publish and verify portable evidence bundles with scoped exports, relative paths and a committed manifest.",
+      "scope": "module",
+      "search": [
+        "verify portable bundle",
+        "bundle evidence ID",
+        "bundle manifest v3"
+      ],
+      "stability": "contract"
     }
   ],
   "contractFingerprints": {
     "configuration": {
-      "sha256": "21550a73e234c4767b657d6168698393a6a866a3a2bb1863c879ddd975b3263c"
+      "sha256": "f4db4ab98137db3644e6585488f0e063f37adaa84eb76a6f7f32ab4c020de2c0"
     },
     "exportedApi": {
       "count": 0,
@@ -444,9 +530,9 @@
     },
     "schemaVersion": 1
   },
-  "generatedBy": "llmnav@0.9.2",
+  "generatedBy": "llmnav@0.20.11",
   "repositoryId": "ai-bom-generator",
   "schemaVersion": 1,
-  "sourceHash": "f189c4aa079ac82e58636e3b98207d0146b361dc6dfcacf61f60fa71a42ddb54",
+  "sourceHash": "f08ed365adac8c6a3641b077431bc0ae6f8c53f5434ddecab4e75fe568b4f210",
   "specVersion": "1"
 }

@@ -1,0 +1,349 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Collected bundle review v2",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "status",
+    "exit_code"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "ai-bom-review/v2"
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "verification",
+        "policy",
+        "comparison"
+      ],
+      "properties": {
+        "verification": {
+          "type": "object",
+          "required": [
+            "schema_version",
+            "status",
+            "exit_code",
+            "evidence_id",
+            "summary",
+            "files",
+            "formats",
+            "artifacts_checked"
+          ],
+          "properties": {
+            "schema_version": {
+              "const": "ai-bom-verify/v1"
+            },
+            "status": {
+              "const": "verified"
+            },
+            "exit_code": {
+              "const": 0
+            },
+            "evidence_id": {
+              "$ref": "#/$defs/id"
+            },
+            "summary": {
+              "type": "object",
+              "required": [
+                "evidence_id",
+                "exit_code",
+                "policy"
+              ]
+            },
+            "files": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "formats": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "artifacts_checked": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "policy": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "schema_version",
+            "status",
+            "exit_code",
+            "evidence_id",
+            "baseline",
+            "counts",
+            "results"
+          ],
+          "properties": {
+            "schema_version": {
+              "enum": [
+                "ai-bom-policy/v1",
+                "ai-bom-policy/v2"
+              ]
+            },
+            "status": {
+              "enum": [
+                "allowed",
+                "unknown",
+                "blocked"
+              ]
+            },
+            "evidence_id": {
+              "$ref": "#/$defs/id"
+            },
+            "baseline": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/id"
+                }
+              ]
+            },
+            "counts": {
+              "type": "object"
+            },
+            "results": {
+              "type": "array"
+            },
+            "exit_code": {
+              "enum": [
+                0,
+                10
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "comparison": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "schema_version",
+            "status",
+            "exit_code",
+            "previous",
+            "current",
+            "counts",
+            "changes"
+          ],
+          "properties": {
+            "schema_version": {
+              "enum": [
+                "ai-bom-diff/v2",
+                "ai-bom-diff-detailed/v1",
+                "ai-bom-diff-detailed/v2"
+              ]
+            },
+            "status": {
+              "enum": [
+                "unchanged",
+                "changed",
+                "blocked"
+              ]
+            },
+            "previous": {
+              "$ref": "#/$defs/id"
+            },
+            "current": {
+              "$ref": "#/$defs/id"
+            },
+            "counts": {
+              "type": "object"
+            },
+            "changes": {
+              "type": "array"
+            },
+            "format": {
+              "const": "evidence-graph/v1"
+            },
+            "exit_code": {
+              "enum": [
+                0,
+                10
+              ]
+            },
+            "impact": {
+              "type": "object",
+              "properties": {
+                "model_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "models": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                      },
+                      "scope": {
+                        "enum": [
+                          "direct",
+                          "indirect"
+                        ]
+                      },
+                      "paths": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "snapshot": {
+                              "enum": [
+                                "previous",
+                                "current"
+                              ]
+                            },
+                            "scope": {
+                              "enum": [
+                                "direct",
+                                "indirect"
+                              ]
+                            },
+                            "path": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                              }
+                            },
+                            "relationships": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "change_indexes": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            }
+                          },
+                          "additionalProperties": false,
+                          "required": [
+                            "snapshot",
+                            "scope",
+                            "path",
+                            "relationships",
+                            "change_indexes"
+                          ]
+                        }
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "scope",
+                      "paths"
+                    ]
+                  }
+                },
+                "unattributed": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "model_count",
+                "models",
+                "unattributed"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "if": {
+            "type": "object",
+            "properties": {
+              "schema_version": {
+                "const": "ai-bom-diff-detailed/v2"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "impact"
+            ]
+          },
+          "else": {
+            "not": {
+              "type": "object",
+              "required": [
+                "impact"
+              ]
+            }
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "status": {
+              "const": "passed"
+            },
+            "exit_code": {
+              "const": 0
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "blocked"
+            },
+            "exit_code": {
+              "const": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "required": [
+        "error",
+        "role"
+      ],
+      "properties": {
+        "status": {
+          "const": "failed"
+        },
+        "exit_code": {
+          "const": 20
+        },
+        "error": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

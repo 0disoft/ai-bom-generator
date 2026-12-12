@@ -38,6 +38,15 @@
         "marker": { "type": "string", "minLength": 1 }
       }
     },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact_headers": { "type": "boolean" },
+        "config_json": { "type": "boolean" },
+        "model_card": { "type": "boolean" }
+      }
+    },
     "model": {
       "type": "object",
       "additionalProperties": true,

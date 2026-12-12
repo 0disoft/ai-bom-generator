@@ -100,6 +100,88 @@ class GitHubActionVerificationTests(unittest.TestCase):
 
             self.assertEqual(resolved, workspace / "artifacts" / "bom.json")
 
+    def test_preflight_rejects_all_unsafe_roles_before_cleanup_or_creation(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            project = work / "model"
+            project.mkdir()
+            protected = project / "input"
+            protected.write_bytes(b"model evidence")
+            previous = work / "previous"
+            previous.write_bytes(b"previous output")
+            env = {
+                "GITHUB_WORKSPACE": str(work),
+                "RUNNER_TEMP": str(work / "temp"),
+                "INPUT_MODEL_DIRECTORY": "model",
+                "INPUT_OUTPUT": "previous",
+                "INPUT_WARNING_REPORT": "new/warnings",
+            }
+            cases = [
+                {role: "model/input"} for role in (
+                    "INPUT_OUTPUT", "INPUT_WARNING_REPORT", "INPUT_SUMMARY",
+                    "INPUT_MANIFEST", "INPUT_ERROR_REPORT",
+                )
+            ]
+            cases.extend([
+                {"INPUT_MANIFEST": "new/warnings"},
+                {"INPUT_ERROR_REPORT": "new"},
+                {"INPUT_SUMMARY": "model/new/summary"},
+                {"INPUT_MODEL_DIRECTORY": "missing"},
+            ])
+            for case in cases:
+                with self.subTest(case=case):
+                    self._assert_preflight_failure(env | case)
+                    self.assertEqual(protected.read_bytes(), b"model evidence")
+                    self.assertEqual(previous.read_bytes(), b"previous output")
+                    for path in (work / "new", work / "temp", project / "new"):
+                        self.assertFalse(path.exists())
+
+    def test_preflight_checks_leaf_symlinks_and_resolved_parents(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            project = work / "model"
+            project.mkdir()
+            previous = work / "previous"
+            previous.write_bytes(b"previous output")
+            try:
+                (work / "leaf").symlink_to(previous)
+                (work / "alias").symlink_to(project, target_is_directory=True)
+            except OSError as exc:
+                self.skipTest(f"symlink creation is unavailable: {exc}")
+            for candidate in ("leaf", "alias/new/report"):
+                self._assert_preflight_failure({
+                    "GITHUB_WORKSPACE": str(work),
+                    "INPUT_MODEL_DIRECTORY": "model",
+                    "INPUT_OUTPUT": candidate,
+                })
+                self.assertEqual(previous.read_bytes(), b"previous output")
+                self.assertTrue((work / "leaf").is_symlink())
+                self.assertFalse((project / "new").exists())
+
+    def _assert_preflight_failure(self, env: dict[str, str]) -> None:
+        with (
+            patch.dict(os.environ, env, clear=True),
+            patch.object(github_action_entrypoint.subprocess, "run") as run,
+            patch.object(github_action_entrypoint, "_write_basic_outputs") as outputs,
+            patch.object(github_action_entrypoint, "_remove_stale_action_outputs") as cleanup,
+        ):
+            self.assertEqual(github_action_entrypoint.main(), 20)
+            outputs.assert_called_once_with(exit_code=20)
+            cleanup.assert_not_called()
+            run.assert_not_called()
+
+    def test_baseline_is_protected_before_cleanup(self):
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            (work / "model").mkdir()
+            baseline = work / "previous.json"
+            baseline.write_bytes(b"original")
+            env = {"GITHUB_WORKSPACE": temp, "INPUT_MODEL_DIRECTORY": "model"}
+            self._assert_preflight_failure({**env, "INPUT_BASELINE": baseline.name, "INPUT_OUTPUT": baseline.name})
+            self._assert_preflight_failure({**env, "INPUT_FAIL_ON_CHANGE": "artifact"})
+            self._assert_preflight_failure({**env, "INPUT_BASELINE": baseline.name, "INPUT_FAIL_ON_CHANGE": "typo"})
+            self.assertEqual(baseline.read_bytes(), b"original")
+
     def test_stale_output_cleanup_failure_is_not_ignored(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             stale = Path(temp) / "stale.json"

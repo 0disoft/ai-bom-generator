@@ -34,12 +34,18 @@ use the minimum supported runtime, Python 3.12.
 | test | `bun test tools/release` |
 | check | `bun tools/release/check-tooling.ts` |
 | check | `uv run --python 3.12 python scripts/benchmark_components.py --check --json` |
+| check | `uv run --python 3.12 python scripts/benchmark_workloads.py --check` |
 | check | `uv build` |
 | check | `uv run --python 3.12 python scripts/verify_wheel.py dist` |
 | smoke | `uv run --python 3.12 python scripts/verify_github_action.py` |
 | smoke | `uv run --python 3.12 python scripts/verify_release.py --version <released-version> --publish-run-id <run-id> --smoke-run-id <run-id>` |
 | smoke | `uv run --python 3.12 ai-bom generate tests/fixtures/complete-project --format cyclonedx-json-1.7 --output <temp>/bom.cdx.json --warning-report <temp>/warnings.json --summary <temp>/summary.json` |
 | check | `git diff --check` |
+
+The Python 3.12 CI job also runs
+`uv run --python 3.12 python scripts/benchmark_workloads.py --full` on weekly
+and manual runs. Large cases check correctness and log timings without a
+latency gate. See `docs/engineering/03-performance-budget.md`.
 
 Machine-verifiable documentation drift is covered by
 `tests/test_documentation_contract.py` in the standard test suite. Prose remains
@@ -86,6 +92,14 @@ release-verification rewrites.
 PyPI project-root metadata establishes package identity, while the exact-version
 endpoint establishes the requested version and artifacts; a temporarily stale
 project-root `latest` value does not create a false release failure.
+
+## Public schema synchronization
+
+Run `python scripts/sync_schemas.py` to detect drift. After editing the
+public contracts under `schemas/`, use `python scripts/sync_schemas.py --write`
+and review the package changes. The wheel check compares installed resource
+bytes with the public files. The frozen v1.8 fixture uses complete-project
+with SPDX creator and date metadata for all three projections.
 
 ## Required Final Report
 

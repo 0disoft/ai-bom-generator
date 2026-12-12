@@ -1,0 +1,50 @@
+{
+  "observations": [
+    {
+      "content_id": "sha256:553588b37a7125d6ad9bfbbbb9f46b56f771f92f44320b0e7ff3f6a34d76138d",
+      "digest": "553588b37a7125d6ad9bfbbbb9f46b56f771f92f44320b0e7ff3f6a34d76138d",
+      "digest_algorithm": "sha256",
+      "kind": "artifact",
+      "logical_id": "weights",
+      "occurrence_id": "2c58419f7201ac2bb811d06577a9a38158d6c99e5a89b717150a37161b760d7c",
+      "owner": "root",
+      "path": "models/model.safetensors",
+      "selected_by": "models/model.safetensors",
+      "size": 22,
+      "source": {
+        "field": "weights",
+        "path": "<config>"
+      }
+    },
+    {
+      "extras": [],
+      "kind": "dependency",
+      "lockfile_format": "requirements",
+      "logical_id": "a82e8fce464297d2c8037a26bc680f2880f4693241f8702b8d1fb7f84a9088eb",
+      "marker": null,
+      "name": "example-package",
+      "occurrence_id": "9c1b00ecb725d33e190ab5c347ea9ede0f69012e6f43cc56fe60105a031586a9",
+      "package_source": {
+        "artifact_hashes": [],
+        "channel": null,
+        "index": null,
+        "locator": null,
+        "platform": null,
+        "revision": null,
+        "source_type": "requirement"
+      },
+      "references": [
+        "dependencies-0"
+      ],
+      "requirement": "example-package==0.0.1",
+      "revision_id": "e3669f2a75a864c249408c62a781bc0ee97d630d8b8f6d53e0135bcf086e630a",
+      "source": {
+        "collector": "dependency",
+        "field": "line:1",
+        "path": "requirements.lock"
+      },
+      "version": "0.0.1"
+    }
+  ],
+  "schema_version": "1"
+}

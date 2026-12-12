@@ -6,3 +6,4 @@
 {"id":"aibom.export.cyclonedx","state":"active"}
 {"id":"aibom.export.spdx-ai","state":"active"}
 {"id":"aibom.security.path-policy","state":"active"}
+{"id":"aibom.bundle.store","state":"active"}

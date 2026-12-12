@@ -8,7 +8,7 @@ import unittest
 import yaml
 
 from ai_bom_generator import __version__
-from ai_bom_generator.app import _SUPPORTED_EXPORT_FORMATS
+from ai_bom_generator.exporters.registry import EXPORTERS
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,10 +55,18 @@ class DocumentationContractTests(unittest.TestCase):
             self.assertEqual(set(re.findall(r"^- `([^`]+)`", section, re.MULTILINE)), set(action[key]))
         self.assertEqual(action["branding"], {"icon": "package", "color": "blue"})
 
+    def test_guides_reference_the_action_toolchain_declaration(self):
+        for name in ("product/02-spec.md", "github-action/README.md",
+                     "github-action/action-contract.md", "ops/ci.md"):
+            text = (ROOT / "docs" / name).read_text(encoding="utf-8")
+            self.assertIn("`action.yml`", text, name)
+            self.assertNotRegex(text, r"\buv\s+`?\d+\.\d+\.\d+", name)
+
     def test_current_formats_and_package_versions_do_not_drift(self):
-        for path in ["README.md", "docs/cli/command-contract.md", "docs/github-action/inputs-and-outputs.md"]:
+        for path in ["README.md", "docs/cli/command-contract.md", "docs/github-action/inputs-and-outputs.md",
+                     "docs/product/02-spec.md", "docs/product/01-roadmap.md"]:
             doc = (ROOT / path).read_text(encoding="utf-8")
-            for value in _SUPPORTED_EXPORT_FORMATS:
+            for value in EXPORTERS:
                 self.assertIn(value, doc, path)
         project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
         lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))

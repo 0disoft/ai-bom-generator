@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import shlex
 
-from ai_bom_generator.app import _SUPPORTED_EXPORT_FORMATS
+from ai_bom_generator.exporters.registry import EXPORTERS
 
 
 def completion_spec(parser: argparse.ArgumentParser) -> dict:
@@ -15,10 +15,10 @@ def completion_spec(parser: argparse.ArgumentParser) -> dict:
         for action in current._actions:
             flags.extend(action.option_strings)
             if action.dest == "output_format":
-                choices["--format"] = sorted(_SUPPORTED_EXPORT_FORMATS)
+                choices["--format"] = sorted(EXPORTERS)
             if action.choices is not None and not isinstance(action, argparse._SubParsersAction):
                 for flag in action.option_strings:
-                    choices[flag] = list(action.choices)
+                    choices[flag] = [str(value) for value in action.choices]
             if action.type is Path:
                 paths.extend(action.option_strings)
             elif action.nargs != 0:

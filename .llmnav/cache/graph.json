@@ -19,8 +19,30 @@
         "visibility": null
       },
       "repositoryId": "ai-bom-generator",
-      "role": "Orchestrate one local evidence collection and BOM export run, validate output destinations, and publish an atomic output set.",
+      "role": "Prepare local preflight and generation runs, enforce warning policy, and publish validated output sets.",
       "semanticId": "aibom.app.generation",
+      "unresolved": false
+    },
+    {
+      "definitions": [],
+      "external": false,
+      "key": "ai-bom-generator/aibom.bundle.store",
+      "location": {
+        "declarationLine": null,
+        "endLine": 9,
+        "exported": null,
+        "kind": null,
+        "language": null,
+        "path": "src/ai_bom_generator/bundle/store.py",
+        "receiver": null,
+        "signature": null,
+        "startLine": 1,
+        "symbol": null,
+        "visibility": null
+      },
+      "repositoryId": "ai-bom-generator",
+      "role": "Publish and verify portable evidence bundles with scoped exports, relative paths and a committed manifest.",
+      "semanticId": "aibom.bundle.store",
       "unresolved": false
     },
     {
@@ -41,7 +63,7 @@
         "visibility": null
       },
       "repositoryId": "ai-bom-generator",
-      "role": "Parse the ai-bom generate command, normalize output options, redact terminal failures, and return stable process exit codes.",
+      "role": "Parse CLI commands including verify, attest, review, report and inspect, redact errors and return stable exit codes.",
       "semanticId": "aibom.cli.command",
       "unresolved": false
     },
@@ -63,7 +85,7 @@
         "visibility": null
       },
       "repositoryId": "ai-bom-generator",
-      "role": "Discover or load an in-root aibom.toml file under size and reference budgets, then validate config schema version 1.",
+      "role": "Discover or load an in-root aibom.toml file under size and reference budgets, then validate config schema versions 1, 2 and 2.1.",
       "semanticId": "aibom.config.loading",
       "unresolved": false
     },
@@ -180,11 +202,11 @@
   ],
   "repositoryId": "ai-bom-generator",
   "schemaVersion": 1,
-  "sourceHash": "88b159f4e62c6b07f012f3ac1ee79c5d37a93e7edf31ccf0a17c5b81f24c014f",
+  "sourceHash": "5aeec7780a2d58a6cd017c4e0b22f5a85684e544accfc551bfc8595dd50d846c",
   "stats": {
     "edgeCount": 0,
     "importedIndexCount": 0,
-    "nodeCount": 8,
+    "nodeCount": 9,
     "unresolvedNodeCount": 0
   }
 }

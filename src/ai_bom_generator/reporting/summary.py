@@ -10,9 +10,8 @@ from ai_bom_generator.security import Redactor
 
 def build_summary(
     evidence: NormalizedEvidence,
-    bom_path: Path,
+    bom_paths: dict[str, Path],
     warning_report_path: Path,
-    output_format: str,
     elapsed_ms: int,
     warning_policy_failed: bool,
     redactor: Redactor,
@@ -24,11 +23,9 @@ def build_summary(
         status = "success-with-warnings"
 
     payload = {
-        "schema_version": "1",
+        "schema_version": "2" if len(bom_paths) > 1 else "1",
         "tool": {"name": "ai-bom-generator", "version": __version__},
         "status": status,
-        "format": output_format,
-        "bom_path": bom_path.as_posix(),
         "warning_report_path": warning_report_path.as_posix(),
         "hash_algorithm": "sha256",
         "artifact_count": len(evidence.artifacts),
@@ -38,6 +35,11 @@ def build_summary(
         "elapsed_ms": elapsed_ms,
         "exit_code": ExitCode.WARNING_POLICY_FAILED if warning_policy_failed else ExitCode.SUCCESS,
     }
+    if len(bom_paths) == 1:
+        name, path = next(iter(bom_paths.items()))
+        payload.update(format=name, bom_path=path.as_posix())
+    else:
+        payload["bom_paths"] = {name: path.as_posix() for name, path in bom_paths.items()}
     redacted = redactor.redact_json(payload)
     if not isinstance(redacted, dict):
         raise ExporterError("Summary redaction returned an invalid JSON object.", "summary")

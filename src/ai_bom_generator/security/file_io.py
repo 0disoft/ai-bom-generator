@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from dataclasses import dataclass
 import os
 from pathlib import Path
 import stat
@@ -32,3 +33,23 @@ def open_binary_nofollow(path: Path) -> Iterator[BinaryIO]:
 
 def _file_identity(value: os.stat_result) -> tuple[int, int]:
     return value.st_dev, value.st_ino
+
+
+@dataclass(frozen=True)
+class StableFileStat:
+    device: int
+    inode: int
+    size: int
+    modified_ns: int
+    changed_ns: int
+
+
+def snapshot_stat(file_descriptor: int) -> StableFileStat:
+    stat = os.fstat(file_descriptor)
+    return StableFileStat(
+        device=stat.st_dev,
+        inode=stat.st_ino,
+        size=stat.st_size,
+        modified_ns=stat.st_mtime_ns,
+        changed_ns=stat.st_ctime_ns,
+    )

@@ -2,7 +2,7 @@
   "files": [
     {
       "blocks": [],
-      "contentHash": "33f6a0676b8535374bfe309d2578f92cf4f2556d6f8226dade65232f291ea38a",
+      "contentHash": "cfeaf5bee6027440aeae00506de66648320d4c858e0c3a9385990980197251d2",
       "declarations": [],
       "imports": [],
       "path": "src/ai_bom_generator/__init__.py",
@@ -34,13 +34,14 @@
               "Generated BOM, warning, summary, and manifest destinations are distinct, non-overlapping, and outside the target model directory."
             ],
             "owns": [
-              "generation use case",
+              "preflight and generation",
               "exporter selection",
+              "warning policy",
               "output set validation"
             ],
             "rel": [],
             "risk": [],
-            "role": "Orchestrate one local evidence collection and BOM export run, validate output destinations, and publish an atomic output set.",
+            "role": "Prepare local preflight and generation runs, enforce warning policy, and publish validated output sets.",
             "scope": "module",
             "search": [
               "generate ai bom",
@@ -50,7 +51,7 @@
             "stability": "architecture",
             "unknown": []
           },
-          "end": 553,
+          "end": 551,
           "endLine": 9,
           "entries": [
             {
@@ -63,13 +64,13 @@
               "key": "role",
               "line": 3,
               "order": 1,
-              "value": "Orchestrate one local evidence collection and BOM export run, validate output destinations, and publish an atomic output set."
+              "value": "Prepare local preflight and generation runs, enforce warning policy, and publish validated output sets."
             },
             {
               "key": "owns",
               "line": 4,
               "order": 2,
-              "value": "generation use case|exporter selection|output set validation"
+              "value": "preflight and generation|exporter selection|warning policy|output set validation"
             },
             {
               "key": "excludes",
@@ -100,7 +101,7 @@
           "indent": "",
           "newline": "\n",
           "prefix": "#",
-          "raw": "# llmnav/1 module\n# id=aibom.app.generation\n# role=Orchestrate one local evidence collection and BOM export run, validate output destinations, and publish an atomic output set.\n# owns=generation use case|exporter selection|output set validation\n# excludes=CLI argument parsing|evidence collector internals\n# search=generate ai bom|select bom exporter|write generation outputs\n# invariant=Generated BOM, warning, summary, and manifest destinations are distinct, non-overlapping, and outside the target model directory.\n# stability=architecture\n# /llmnav\n",
+          "raw": "# llmnav/1 module\n# id=aibom.app.generation\n# role=Prepare local preflight and generation runs, enforce warning policy, and publish validated output sets.\n# owns=preflight and generation|exporter selection|warning policy|output set validation\n# excludes=CLI argument parsing|evidence collector internals\n# search=generate ai bom|select bom exporter|write generation outputs\n# invariant=Generated BOM, warning, summary, and manifest destinations are distinct, non-overlapping, and outside the target model directory.\n# stability=architecture\n# /llmnav\n",
           "scope": "module",
           "specVersion": "1",
           "start": 0,
@@ -109,32 +110,480 @@
           "syntaxErrors": []
         }
       ],
-      "contentHash": "ec02d1b0265a18a906415a6ef1363f92b3b23da4462a775c79adaa174ec35c13",
+      "contentHash": "0b714ce283cc24e8a60ec57f46ed1c327e53b56c473ff6979b6ede48da510772",
       "declarations": [
         null
       ],
       "imports": [
         "__future__",
+        "ai_bom_generator.bundle.graph",
+        "ai_bom_generator.bundle.store",
         "ai_bom_generator.collectors",
+        "ai_bom_generator.collectors.pipeline",
         "ai_bom_generator.config",
         "ai_bom_generator.config.artifact_options",
-        "ai_bom_generator.config.spdx_document",
-        "ai_bom_generator.domain.evidence",
+        "ai_bom_generator.domain.warning",
         "ai_bom_generator.errors",
-        "ai_bom_generator.exporters.cyclonedx_json",
-        "ai_bom_generator.exporters.spdx_ai",
-        "ai_bom_generator.exporters.spdx_json",
+        "ai_bom_generator.exporters.registry",
         "ai_bom_generator.reporting",
         "ai_bom_generator.reporting.json_writer",
         "ai_bom_generator.security",
+        "collections",
         "dataclasses",
         "pathlib",
         "sys",
         "time"
       ],
       "path": "src/ai_bom_generator/app.py",
-      "semanticBytes": 553,
-      "sourceBytes": 7629
+      "semanticBytes": 551,
+      "sourceBytes": 11768
+    },
+    {
+      "blocks": [],
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "declarations": [],
+      "imports": [],
+      "path": "src/ai_bom_generator/bundle/__init__.py",
+      "semanticBytes": 0,
+      "sourceBytes": 0
+    },
+    {
+      "blocks": [],
+      "contentHash": "b64cc8c30e58cc08a9ece8fa244c687c330bc07ec44c049531e00c33b1077f1e",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.bundle.store",
+        "ai_bom_generator.reporting.publish",
+        "ai_bom_generator.review.io",
+        "json"
+      ],
+      "path": "src/ai_bom_generator/bundle/attestation.py",
+      "semanticBytes": 0,
+      "sourceBytes": 1651
+    },
+    {
+      "blocks": [],
+      "contentHash": "59060d07d8dd3f124e68ddd2d9f4404c8e81d2c437dc8d2dd0d34e85ddfef42f",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator",
+        "ai_bom_generator.bundle.graph",
+        "ai_bom_generator.domain.artifact",
+        "ai_bom_generator.errors",
+        "ai_bom_generator.exporters.spdx_json",
+        "ai_bom_generator.reporting.json_writer",
+        "ai_bom_generator.review.io",
+        "dataclasses",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib"
+      ],
+      "path": "src/ai_bom_generator/bundle/cache.py",
+      "semanticBytes": 0,
+      "sourceBytes": 5294
+    },
+    {
+      "blocks": [],
+      "contentHash": "7d51d72985aa8d212c7a024adcf68a73bd60b93298ca7efd84a418785d77382d",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.bundle.snapshot",
+        "ai_bom_generator.review.bom",
+        "ai_bom_generator.review.diff"
+      ],
+      "path": "src/ai_bom_generator/bundle/compare.py",
+      "semanticBytes": 0,
+      "sourceBytes": 2087
+    },
+    {
+      "blocks": [],
+      "contentHash": "11c5ea78aa4c8a81f7b8105aaab36e9b4e72101053f0ee843e01456e28467522",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.bundle.detailed",
+        "ai_bom_generator.bundle.graph",
+        "ai_bom_generator.bundle.namespace",
+        "ai_bom_generator.bundle.plan",
+        "ai_bom_generator.bundle.projection",
+        "ai_bom_generator.bundle.snapshot",
+        "ai_bom_generator.bundle.store",
+        "ai_bom_generator.review.io",
+        "pathlib"
+      ],
+      "path": "src/ai_bom_generator/bundle/compose.py",
+      "semanticBytes": 0,
+      "sourceBytes": 5623
+    },
+    {
+      "blocks": [],
+      "contentHash": "6c125a6dd261c93fddf16f39cf4e4294d7e4fbd9be460b49742dd557101e0ccc",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.bundle.graph",
+        "ai_bom_generator.bundle.snapshot",
+        "ai_bom_generator.security",
+        "collections",
+        "pathlib"
+      ],
+      "path": "src/ai_bom_generator/bundle/coverage.py",
+      "semanticBytes": 0,
+      "sourceBytes": 3153
+    },
+    {
+      "blocks": [],
+      "contentHash": "f7b26bde890369106f2290912ba57480b4ca758a781a7a69eec8f545d17acfff",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.bundle.compare",
+        "ai_bom_generator.bundle.graph",
+        "ai_bom_generator.bundle.impact",
+        "ai_bom_generator.bundle.snapshot",
+        "ai_bom_generator.review.diff",
+        "ai_bom_generator.security",
+        "collections"
+      ],
+      "path": "src/ai_bom_generator/bundle/detailed.py",
+      "semanticBytes": 0,
+      "sourceBytes": 5593
+    },
+    {
+      "blocks": [],
+      "contentHash": "511198832d0e868e363aeee927b904ea20372bd01c645196a6c1479c17ba998f",
+      "declarations": [],
+      "imports": [
+        "__future__",
+        "ai_bom_generator.config.graph",
+        "ai_bom_generator.domain.model_claim",
+        "ai_bom_generator.domain.reference",
+        "ai_bom_generator.domain.source_location",
+        "ai_bom_generator.errors",
+        "collections",
+        "dataclasses",
+        "hashlib",
+        "json",
+        "pathlib"
+      ],
+      "path": "src/ai_bom_generator/bundle/graph.py",
+      "semanticBytes": 0,
+      "sourceBytes": 10325
+    },
+    {
+      "blocks": [],
+      "contentHash": "b3ea6658b6560a49687c143c6a0a200932237a0684f96625290331ce6eb9feb6",
+      "declarations": [],
+      "imports": [
+        "collections"
+      ],
+      "path": "src/ai_bom_generator/bundle/impact.py",
+      "semanticBytes": 0,
+      "sourceBytes": 2914
+    },
+    {
+      "blocks": [],
+      "contentHash": "5be481a607acfb1bae8df3d2d0ca77554fcb94ce1f4638cff7d8f5d8469ec726",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.bundle.graph",
+        "ai_bom_generator.bundle.snapshot",
+        "ai_bom_generator.review.io",
+        "collections",
+        "pathlib"
+      ],
+      "path": "src/ai_bom_generator/bundle/lineage.py",
+      "semanticBytes": 0,
+      "sourceBytes": 1834
+    },
+    {
+      "blocks": [],
+      "contentHash": "34dcb003ccf84676e3ce0803ed5addf7dbc8970f1b9480c0098c6c86b846065a",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.bundle.graph",
+        "ai_bom_generator.bundle.snapshot",
+        "ai_bom_generator.bundle.store",
+        "ai_bom_generator.review.io",
+        "ai_bom_generator.security",
+        "collections",
+        "json"
+      ],
+      "path": "src/ai_bom_generator/bundle/mapping.py",
+      "semanticBytes": 0,
+      "sourceBytes": 8685
+    },
+    {
+      "blocks": [],
+      "contentHash": "103cc95eefe35d956b89cde590bf0815c6c67a445e64fb8faa9d50469799bfee",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.bundle.graph",
+        "ai_bom_generator.bundle.store",
+        "ai_bom_generator.config.graph",
+        "ai_bom_generator.config.loader",
+        "ai_bom_generator.errors",
+        "ai_bom_generator.review.bom",
+        "ai_bom_generator.review.io",
+        "ai_bom_generator.review.verify",
+        "ai_bom_generator.security",
+        "json",
+        "pathlib",
+        "tomllib"
+      ],
+      "path": "src/ai_bom_generator/bundle/migration.py",
+      "semanticBytes": 0,
+      "sourceBytes": 4485
+    },
+    {
+      "blocks": [],
+      "contentHash": "8a04878a79fdc2755fe11b2cba233b982e1f21f84ca846317ba9743f0274fd46",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.bundle.graph",
+        "ai_bom_generator.review.io",
+        "collections"
+      ],
+      "path": "src/ai_bom_generator/bundle/namespace.py",
+      "semanticBytes": 0,
+      "sourceBytes": 4590
+    },
+    {
+      "blocks": [],
+      "contentHash": "3d4bc5d55866f11217f2bc0772091848557ab8bd67532be21ec98bc86e5964b1",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.bundle.store",
+        "ai_bom_generator.review.io",
+        "ai_bom_generator.security.file_io",
+        "dataclasses",
+        "pathlib",
+        "re",
+        "tomllib"
+      ],
+      "path": "src/ai_bom_generator/bundle/plan.py",
+      "semanticBytes": 0,
+      "sourceBytes": 3105
+    },
+    {
+      "blocks": [],
+      "contentHash": "6b5ddfb9bcb48ae09d05fb276fdcfaa4b2275feee666aacc77815a2d59e6cd5d",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.bundle.policy_evidence",
+        "ai_bom_generator.bundle.policy_v2",
+        "ai_bom_generator.bundle.snapshot",
+        "ai_bom_generator.bundle.store",
+        "ai_bom_generator.review.io",
+        "ai_bom_generator.security.file_io",
+        "collections",
+        "pathlib",
+        "tomllib"
+      ],
+      "path": "src/ai_bom_generator/bundle/policy.py",
+      "semanticBytes": 0,
+      "sourceBytes": 5479
+    },
+    {
+      "blocks": [],
+      "contentHash": "71eea948f580bbb7bc82e3ec9738b57227d4cea112c8016ab42b8969991eb402",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.security"
+      ],
+      "path": "src/ai_bom_generator/bundle/policy_evidence.py",
+      "semanticBytes": 0,
+      "sourceBytes": 2418
+    },
+    {
+      "blocks": [],
+      "contentHash": "7b9d51040e0eacd028c28c849794b0f3cceda869145f3e00a2681309abce793b",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.bundle.policy_evidence",
+        "ai_bom_generator.review.io",
+        "collections"
+      ],
+      "path": "src/ai_bom_generator/bundle/policy_v2.py",
+      "semanticBytes": 0,
+      "sourceBytes": 7588
+    },
+    {
+      "blocks": [],
+      "contentHash": "a0628a632ec530e8018e304920369936ab3263bd072fdfab928707ba0e10a565",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.bundle.graph",
+        "ai_bom_generator.exporters.spdx_common",
+        "ai_bom_generator.review.io",
+        "json"
+      ],
+      "path": "src/ai_bom_generator/bundle/projection.py",
+      "semanticBytes": 0,
+      "sourceBytes": 4136
+    },
+    {
+      "blocks": [],
+      "contentHash": "38ae2ecf865f1c4067e985a1fa1b35dd4402dca611a0b3fa640670e79fb2e5ad",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator",
+        "ai_bom_generator.app",
+        "ai_bom_generator.bundle.graph",
+        "ai_bom_generator.bundle.store",
+        "ai_bom_generator.collectors",
+        "ai_bom_generator.review.io",
+        "ai_bom_generator.security",
+        "collections",
+        "re"
+      ],
+      "path": "src/ai_bom_generator/bundle/recollect.py",
+      "semanticBytes": 0,
+      "sourceBytes": 3466
+    },
+    {
+      "blocks": [],
+      "contentHash": "6c74b554272b8ae5df84abf9b98fdc6b181e304670df5159d996de4e1c2728f2",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.bundle.compare",
+        "ai_bom_generator.bundle.detailed",
+        "ai_bom_generator.bundle.policy",
+        "ai_bom_generator.bundle.snapshot",
+        "ai_bom_generator.reporting.release",
+        "ai_bom_generator.review.io"
+      ],
+      "path": "src/ai_bom_generator/bundle/review.py",
+      "semanticBytes": 0,
+      "sourceBytes": 2976
+    },
+    {
+      "blocks": [],
+      "contentHash": "1124cd3e7686cd3aeff29c2856cdc5b28f2db8af4c31d53a750b6da7cf81d71a",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.bundle.graph",
+        "ai_bom_generator.bundle.store",
+        "ai_bom_generator.review.io",
+        "collections",
+        "dataclasses",
+        "functools",
+        "pathlib",
+        "types"
+      ],
+      "path": "src/ai_bom_generator/bundle/snapshot.py",
+      "semanticBytes": 0,
+      "sourceBytes": 3250
+    },
+    {
+      "blocks": [
+        {
+          "card": {
+            "effect": [],
+            "excludes": [
+              "model collection",
+              "command option precedence"
+            ],
+            "id": "aibom.bundle.store",
+            "invariant": [
+              "Every exported subject must agree with the canonical artifact observations before publication and review."
+            ],
+            "owns": [
+              "bundle contracts",
+              "evidence identity checks",
+              "portable publication and verification"
+            ],
+            "rel": [],
+            "risk": [],
+            "role": "Publish and verify portable evidence bundles with scoped exports, relative paths and a committed manifest.",
+            "scope": "module",
+            "search": [
+              "verify portable bundle",
+              "bundle evidence ID",
+              "bundle manifest v3"
+            ],
+            "stability": "contract",
+            "unknown": []
+          },
+          "end": 516,
+          "endLine": 9,
+          "entries": [
+            {
+              "key": "id",
+              "line": 2,
+              "order": 0,
+              "value": "aibom.bundle.store"
+            },
+            {
+              "key": "role",
+              "line": 3,
+              "order": 1,
+              "value": "Publish and verify portable evidence bundles with scoped exports, relative paths and a committed manifest."
+            },
+            {
+              "key": "owns",
+              "line": 4,
+              "order": 2,
+              "value": "bundle contracts|evidence identity checks|portable publication and verification"
+            },
+            {
+              "key": "excludes",
+              "line": 5,
+              "order": 3,
+              "value": "model collection|command option precedence"
+            },
+            {
+              "key": "search",
+              "line": 6,
+              "order": 4,
+              "value": "verify portable bundle|bundle evidence ID|bundle manifest v3"
+            },
+            {
+              "key": "invariant",
+              "line": 7,
+              "order": 5,
+              "value": "Every exported subject must agree with the canonical artifact observations before publication and review."
+            },
+            {
+              "key": "stability",
+              "line": 8,
+              "order": 6,
+              "value": "contract"
+            }
+          ],
+          "filePath": "src/ai_bom_generator/bundle/store.py",
+          "indent": "",
+          "newline": "\n",
+          "prefix": "#",
+          "raw": "# llmnav/1 module\n# id=aibom.bundle.store\n# role=Publish and verify portable evidence bundles with scoped exports, relative paths and a committed manifest.\n# owns=bundle contracts|evidence identity checks|portable publication and verification\n# excludes=model collection|command option precedence\n# search=verify portable bundle|bundle evidence ID|bundle manifest v3\n# invariant=Every exported subject must agree with the canonical artifact observations before publication and review.\n# stability=contract\n# /llmnav\n",
+          "scope": "module",
+          "specVersion": "1",
+          "start": 0,
+          "startLine": 1,
+          "style": "line",
+          "syntaxErrors": []
+        }
+      ],
+      "contentHash": "6a938affefc3163328769acef98cf59495691c58616357c6a6dea25f7f92e1f8",
+      "declarations": [
+        null
+      ],
+      "imports": [
+        "ai_bom_generator",
+        "ai_bom_generator.bundle.graph",
+        "ai_bom_generator.bundle.projection",
+        "ai_bom_generator.config.graph",
+        "ai_bom_generator.errors",
+        "ai_bom_generator.exporters.registry",
+        "ai_bom_generator.reporting.json_writer",
+        "ai_bom_generator.review.bom",
+        "ai_bom_generator.review.io",
+        "ai_bom_generator.review.verify",
+        "ai_bom_generator.validation",
+        "pathlib",
+        "uuid"
+      ],
+      "path": "src/ai_bom_generator/bundle/store.py",
+      "semanticBytes": 516,
+      "sourceBytes": 12879
     },
     {
       "blocks": [
@@ -156,7 +605,7 @@
             ],
             "rel": [],
             "risk": [],
-            "role": "Parse the ai-bom generate command, normalize output options, redact terminal failures, and return stable process exit codes.",
+            "role": "Parse CLI commands including verify, attest, review, report and inspect, redact errors and return stable exit codes.",
             "scope": "module",
             "search": [
               "ai-bom generate cli",
@@ -166,7 +615,7 @@
             "stability": "contract",
             "unknown": []
           },
-          "end": 498,
+          "end": 490,
           "endLine": 9,
           "entries": [
             {
@@ -179,7 +628,7 @@
               "key": "role",
               "line": 3,
               "order": 1,
-              "value": "Parse the ai-bom generate command, normalize output options, redact terminal failures, and return stable process exit codes."
+              "value": "Parse CLI commands including verify, attest, review, report and inspect, redact errors and return stable exit codes."
             },
             {
               "key": "owns",
@@ -216,7 +665,7 @@
           "indent": "",
           "newline": "\n",
           "prefix": "#",
-          "raw": "# llmnav/1 module\n# id=aibom.cli.command\n# role=Parse the ai-bom generate command, normalize output options, redact terminal failures, and return stable process exit codes.\n# owns=CLI arguments|error report routing|process exit codes\n# excludes=BOM generation logic|exporter mapping\n# search=ai-bom generate cli|command exit code|failure error report\n# invariant=Expected failures retain stable exit codes and terminal error text is strictly redacted before display.\n# stability=contract\n# /llmnav\n",
+          "raw": "# llmnav/1 module\n# id=aibom.cli.command\n# role=Parse CLI commands including verify, attest, review, report and inspect, redact errors and return stable exit codes.\n# owns=CLI arguments|error report routing|process exit codes\n# excludes=BOM generation logic|exporter mapping\n# search=ai-bom generate cli|command exit code|failure error report\n# invariant=Expected failures retain stable exit codes and terminal error text is strictly redacted before display.\n# stability=contract\n# /llmnav\n",
           "scope": "module",
           "specVersion": "1",
           "start": 0,
@@ -225,7 +674,7 @@
           "syntaxErrors": []
         }
       ],
-      "contentHash": "4f4c5e53a7c7b415f23bb76115e69173e8f76b35a57a529c71a4a7c94cc6275d",
+      "contentHash": "58a053698e94eac206c646f5529be5bbf3d2e5776238a0f9a8609781154c76a0",
       "declarations": [
         null
       ],
@@ -233,17 +682,40 @@
         "__future__",
         "ai_bom_generator",
         "ai_bom_generator.app",
+        "ai_bom_generator.bundle.attestation",
+        "ai_bom_generator.bundle.cache",
+        "ai_bom_generator.bundle.compare",
+        "ai_bom_generator.bundle.compose",
+        "ai_bom_generator.bundle.coverage",
+        "ai_bom_generator.bundle.detailed",
+        "ai_bom_generator.bundle.lineage",
+        "ai_bom_generator.bundle.mapping",
+        "ai_bom_generator.bundle.migration",
+        "ai_bom_generator.bundle.policy",
+        "ai_bom_generator.bundle.recollect",
+        "ai_bom_generator.bundle.review",
+        "ai_bom_generator.bundle.store",
         "ai_bom_generator.completion",
+        "ai_bom_generator.domain.warning",
         "ai_bom_generator.errors",
+        "ai_bom_generator.exporters.registry",
+        "ai_bom_generator.onboarding",
         "ai_bom_generator.reporting",
+        "ai_bom_generator.reporting.json_writer",
+        "ai_bom_generator.review.diff",
+        "ai_bom_generator.review.io",
+        "ai_bom_generator.review.verify",
         "ai_bom_generator.security",
         "argparse",
+        "itertools",
+        "json",
         "pathlib",
-        "sys"
+        "sys",
+        "typing"
       ],
       "path": "src/ai_bom_generator/cli.py",
-      "semanticBytes": 498,
-      "sourceBytes": 8608
+      "semanticBytes": 490,
+      "sourceBytes": 36887
     },
     {
       "blocks": [],
@@ -258,26 +730,49 @@
     },
     {
       "blocks": [],
-      "contentHash": "42bed3ebb968a46e1f3de251f7f57bcfce820d62aae6ed86e0e72b50d1221d66",
+      "contentHash": "e6ac5eb30c54b58e91138bd4254ca8c43b49a47155f8b2cc8b582f35d724bdfa",
       "declarations": [],
       "imports": [
         "__future__",
         "ai_bom_generator.config",
+        "ai_bom_generator.config.artifact_options",
         "ai_bom_generator.domain.artifact",
         "ai_bom_generator.domain.source_location",
         "ai_bom_generator.domain.warning",
         "ai_bom_generator.errors",
         "ai_bom_generator.hashing",
         "ai_bom_generator.security",
+        "collections.abc",
+        "concurrent.futures",
         "dataclasses",
         "fnmatch",
         "functools",
+        "itertools",
         "os",
         "pathlib"
       ],
       "path": "src/ai_bom_generator/collectors/artifacts.py",
       "semanticBytes": 0,
-      "sourceBytes": 16571
+      "sourceBytes": 20760
+    },
+    {
+      "blocks": [],
+      "contentHash": "8a1ff85740049a8fd12c3e42119fc102f083cd2708c2cdcba615bd47d28c7713",
+      "declarations": [],
+      "imports": [
+        "__future__",
+        "ai_bom_generator.collectors.dependency_files",
+        "ai_bom_generator.collectors.references",
+        "ai_bom_generator.config",
+        "ai_bom_generator.domain.dependency",
+        "ai_bom_generator.domain.reference",
+        "ai_bom_generator.domain.warning",
+        "ai_bom_generator.errors",
+        "ai_bom_generator.security"
+      ],
+      "path": "src/ai_bom_generator/collectors/dependencies.py",
+      "semanticBytes": 0,
+      "sourceBytes": 5544
     },
     {
       "blocks": [
@@ -368,7 +863,7 @@
           "syntaxErrors": []
         }
       ],
-      "contentHash": "0bcf19f6c948bdf41e61a735640e5f44dc7647ad6db68aa5a0afdb688cad9308",
+      "contentHash": "9035d2900040a89e6ed845778b437edbaa00f9120a36efebe666bee08f132db3",
       "declarations": [
         null
       ],
@@ -376,13 +871,15 @@
         "__future__",
         "ai_bom_generator.collectors.dependency_parsers",
         "ai_bom_generator.security",
+        "dataclasses",
+        "fnmatch",
         "os",
         "pathlib",
         "typing"
       ],
       "path": "src/ai_bom_generator/collectors/dependency_files.py",
       "semanticBytes": 543,
-      "sourceBytes": 5230
+      "sourceBytes": 6322
     },
     {
       "blocks": [],
@@ -402,7 +899,7 @@
     },
     {
       "blocks": [],
-      "contentHash": "2040060514d140efe51dab22f5271c64092511d51e6abbda13610c3fddaca3d8",
+      "contentHash": "745ea1f7e22a87f8ca9a5a2495b6cb637c6f5b190aa9c31d350658430441bacf",
       "declarations": [],
       "imports": [
         "__future__",
@@ -414,11 +911,11 @@
       ],
       "path": "src/ai_bom_generator/collectors/dependency_parsers/common.py",
       "semanticBytes": 0,
-      "sourceBytes": 3253
+      "sourceBytes": 3488
     },
     {
       "blocks": [],
-      "contentHash": "519ffccbe0b04b57e26fcc95c738e62da28b4a6adbe8e891412426bb46f53e40",
+      "contentHash": "2016a8468eba0bd070c0a760005b80eb55751dbdf76e77a6e0585243f65c3db3",
       "declarations": [],
       "imports": [
         "__future__",
@@ -435,11 +932,11 @@
       ],
       "path": "src/ai_bom_generator/collectors/dependency_parsers/conda_lock.py",
       "semanticBytes": 0,
-      "sourceBytes": 12219
+      "sourceBytes": 12444
     },
     {
       "blocks": [],
-      "contentHash": "bdd4ff6bcb3e285d7bddff89cc51bad0ab2b0c7a89f1c9ac7fc95790a2480f93",
+      "contentHash": "97f86e6aac50b58dc83f06bf184be97a8f5543506f4954e67006398e7380ae38",
       "declarations": [],
       "imports": [
         "__future__",
@@ -447,6 +944,7 @@
         "ai_bom_generator.domain.dependency",
         "ai_bom_generator.domain.source_location",
         "ai_bom_generator.security",
+        "dataclasses",
         "json",
         "packaging.markers",
         "packaging.specifiers",
@@ -455,29 +953,29 @@
       ],
       "path": "src/ai_bom_generator/collectors/dependency_parsers/pipenv_lock.py",
       "semanticBytes": 0,
-      "sourceBytes": 14202
+      "sourceBytes": 14057
     },
     {
       "blocks": [],
-      "contentHash": "394231729a9a2e9c4fa766fd12ccaea608eb583a873852eea98a8f770b6d4c67",
+      "contentHash": "8a1f92393b9a20ae41fced0fb1fb2be84a8c61d76d3d63f627155e78c5871bdf",
       "declarations": [],
       "imports": [
         "__future__",
         "ai_bom_generator.collectors.dependency_parsers.common",
+        "ai_bom_generator.collectors.dependency_parsers.toml_lock",
         "ai_bom_generator.domain.dependency",
         "ai_bom_generator.domain.source_location",
         "ai_bom_generator.security",
-        "packaging.utils",
-        "packaging.version",
-        "tomllib"
+        "dataclasses",
+        "packaging.version"
       ],
       "path": "src/ai_bom_generator/collectors/dependency_parsers/poetry_lock.py",
       "semanticBytes": 0,
-      "sourceBytes": 9035
+      "sourceBytes": 7527
     },
     {
       "blocks": [],
-      "contentHash": "6eeffd4bafee5dbb3e9ef28ecc3e1e5c00928e8ad683f61c2aed2130ab0bdb27",
+      "contentHash": "e2c03f3c719eef419cd16e213f8ba722878a72e8ed817996c18ada4888e123a8",
       "declarations": [],
       "imports": [
         "__future__",
@@ -492,24 +990,39 @@
       ],
       "path": "src/ai_bom_generator/collectors/dependency_parsers/requirements.py",
       "semanticBytes": 0,
-      "sourceBytes": 6236
+      "sourceBytes": 6598
     },
     {
       "blocks": [],
-      "contentHash": "3e2b2b29954957174c0bdabf24b3976b7d491cf069c34e7b734d96d990219d49",
+      "contentHash": "9cc256510830a129353f0069e53551df4bc1988b903f424952f877276cf6ce05",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.collectors.dependency_parsers.common",
+        "collections.abc",
+        "packaging.utils",
+        "tomllib",
+        "typing"
+      ],
+      "path": "src/ai_bom_generator/collectors/dependency_parsers/toml_lock.py",
+      "semanticBytes": 0,
+      "sourceBytes": 2249
+    },
+    {
+      "blocks": [],
+      "contentHash": "34277e4fd6b0691fd836fd1f4ee13f2a99c05958d334ae27f354ba8fa3e4c478",
       "declarations": [],
       "imports": [
         "__future__",
         "ai_bom_generator.collectors.dependency_parsers.common",
+        "ai_bom_generator.collectors.dependency_parsers.toml_lock",
         "ai_bom_generator.domain.dependency",
         "ai_bom_generator.domain.source_location",
         "ai_bom_generator.security",
-        "packaging.utils",
-        "tomllib"
+        "dataclasses"
       ],
       "path": "src/ai_bom_generator/collectors/dependency_parsers/uv_lock.py",
       "semanticBytes": 0,
-      "sourceBytes": 6614
+      "sourceBytes": 5181
     },
     {
       "blocks": [],
@@ -531,6 +1044,82 @@
       "path": "src/ai_bom_generator/collectors/generation_marker.py",
       "semanticBytes": 0,
       "sourceBytes": 4929
+    },
+    {
+      "blocks": [],
+      "contentHash": "4909e2952316581e14ca56f62ffd90213684334e031a94cd94f5ff3df6f53925",
+      "declarations": [],
+      "imports": [
+        "__future__",
+        "ai_bom_generator.domain.reference",
+        "ai_bom_generator.domain.source_location",
+        "ai_bom_generator.domain.warning",
+        "ai_bom_generator.security",
+        "os",
+        "pathlib",
+        "re",
+        "typing"
+      ],
+      "path": "src/ai_bom_generator/collectors/git.py",
+      "semanticBytes": 0,
+      "sourceBytes": 5447
+    },
+    {
+      "blocks": [],
+      "contentHash": "4d85dc457df71c3a88fd1913bd479673cb80ddca26baae2bbcb082819d4d396c",
+      "declarations": [],
+      "imports": [
+        "__future__",
+        "ai_bom_generator.collectors.references",
+        "ai_bom_generator.config",
+        "ai_bom_generator.domain.reference",
+        "ai_bom_generator.domain.source_location",
+        "ai_bom_generator.domain.warning",
+        "ai_bom_generator.errors",
+        "ai_bom_generator.security"
+      ],
+      "path": "src/ai_bom_generator/collectors/model.py",
+      "semanticBytes": 0,
+      "sourceBytes": 4573
+    },
+    {
+      "blocks": [],
+      "contentHash": "f2051fae4323f858884eba33242ca7283dfde7588342676f643dc507c1077f29",
+      "declarations": [],
+      "imports": [
+        "__future__",
+        "json",
+        "re",
+        "typing"
+      ],
+      "path": "src/ai_bom_generator/collectors/model_headers.py",
+      "semanticBytes": 0,
+      "sourceBytes": 5629
+    },
+    {
+      "blocks": [],
+      "contentHash": "cb0ef363487c1d48b48216b157d3e5233f6da2b65b714fdb0f2727e025076220",
+      "declarations": [],
+      "imports": [
+        "__future__",
+        "ai_bom_generator.collectors.model_headers",
+        "ai_bom_generator.collectors.shards",
+        "ai_bom_generator.config",
+        "ai_bom_generator.domain.artifact",
+        "ai_bom_generator.domain.model_claim",
+        "ai_bom_generator.domain.reference",
+        "ai_bom_generator.domain.source_location",
+        "ai_bom_generator.domain.warning",
+        "ai_bom_generator.security",
+        "ai_bom_generator.security.file_io",
+        "dataclasses",
+        "pathlib",
+        "typing",
+        "yaml"
+      ],
+      "path": "src/ai_bom_generator/collectors/model_metadata.py",
+      "semanticBytes": 0,
+      "sourceBytes": 11495
     },
     {
       "blocks": [
@@ -621,39 +1210,74 @@
           "syntaxErrors": []
         }
       ],
-      "contentHash": "e87db16c835104b1793f8aeb11d75dd5e81fa89398cb6fc4754a51e7ae41d63e",
+      "contentHash": "9fa58e9174ee787bf96f975669dc02d7805b52be569b7bc94187c79a18be59ff",
       "declarations": [
         null
       ],
       "imports": [
         "__future__",
         "ai_bom_generator.collectors.artifacts",
-        "ai_bom_generator.collectors.dependency_files",
+        "ai_bom_generator.collectors.dependencies",
         "ai_bom_generator.collectors.generation_marker",
+        "ai_bom_generator.collectors.git",
+        "ai_bom_generator.collectors.model",
+        "ai_bom_generator.collectors.model_metadata",
+        "ai_bom_generator.collectors.references",
         "ai_bom_generator.config",
+        "ai_bom_generator.config.graph",
         "ai_bom_generator.config.sensitive_keys",
-        "ai_bom_generator.domain.dependency",
         "ai_bom_generator.domain.evidence",
+        "ai_bom_generator.domain.warning",
+        "ai_bom_generator.security",
+        "dataclasses"
+      ],
+      "path": "src/ai_bom_generator/collectors/pipeline.py",
+      "semanticBytes": 561,
+      "sourceBytes": 7079
+    },
+    {
+      "blocks": [],
+      "contentHash": "62e211d33f1f75b717ed0b1a21a7c7b3c9b471b27ba9254f518d21b8a818c811",
+      "declarations": [],
+      "imports": [
+        "__future__",
+        "ai_bom_generator.config",
         "ai_bom_generator.domain.reference",
         "ai_bom_generator.domain.source_location",
         "ai_bom_generator.domain.warning",
         "ai_bom_generator.errors",
         "ai_bom_generator.security",
-        "os",
-        "pathlib",
-        "re",
         "typing"
       ],
-      "path": "src/ai_bom_generator/collectors/pipeline.py",
-      "semanticBytes": 561,
-      "sourceBytes": 23950
+      "path": "src/ai_bom_generator/collectors/references.py",
+      "semanticBytes": 0,
+      "sourceBytes": 6996
     },
     {
       "blocks": [],
-      "contentHash": "82db6b4060dd52d6d4e5d87ad930edea68f5f978793a444c0a434d89dd178d07",
+      "contentHash": "0bdd489927b7de5b016f340f5b6f46b319ef5f54fe73da994f517cbb3eedda45",
       "declarations": [],
       "imports": [
-        "ai_bom_generator.app",
+        "ai_bom_generator.collectors.model_headers",
+        "ai_bom_generator.domain.artifact",
+        "ai_bom_generator.domain.model_claim",
+        "ai_bom_generator.domain.source_location",
+        "ai_bom_generator.domain.warning",
+        "ai_bom_generator.security",
+        "dataclasses",
+        "hashlib",
+        "pathlib"
+      ],
+      "path": "src/ai_bom_generator/collectors/shards.py",
+      "semanticBytes": 0,
+      "sourceBytes": 3437
+    },
+    {
+      "blocks": [],
+      "contentHash": "cd0b4d85e003d8508e8ca7486900730879c5d3567d052d89eec99916e466bb3b",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.exporters.registry",
         "argparse",
         "json",
         "pathlib",
@@ -661,7 +1285,7 @@
       ],
       "path": "src/ai_bom_generator/completion.py",
       "semanticBytes": 0,
-      "sourceBytes": 4277
+      "sourceBytes": 4280
     },
     {
       "blocks": [],
@@ -688,6 +1312,21 @@
       "sourceBytes": 1100
     },
     {
+      "blocks": [],
+      "contentHash": "2ee1a46fee10a05a1f772102b9456cb0b74a46792a05c7df2219f7f2dfb3b521",
+      "declarations": [],
+      "imports": [
+        "__future__",
+        "ai_bom_generator.errors",
+        "json",
+        "pathlib",
+        "typing"
+      ],
+      "path": "src/ai_bom_generator/config/graph.py",
+      "semanticBytes": 0,
+      "sourceBytes": 4889
+    },
+    {
       "blocks": [
         {
           "card": {
@@ -707,7 +1346,7 @@
             ],
             "rel": [],
             "risk": [],
-            "role": "Discover or load an in-root aibom.toml file under size and reference budgets, then validate config schema version 1.",
+            "role": "Discover or load an in-root aibom.toml file under size and reference budgets, then validate config schema versions 1, 2 and 2.1.",
             "scope": "module",
             "search": [
               "load aibom config",
@@ -717,7 +1356,7 @@
             "stability": "contract",
             "unknown": []
           },
-          "end": 519,
+          "end": 531,
           "endLine": 9,
           "entries": [
             {
@@ -730,7 +1369,7 @@
               "key": "role",
               "line": 3,
               "order": 1,
-              "value": "Discover or load an in-root aibom.toml file under size and reference budgets, then validate config schema version 1."
+              "value": "Discover or load an in-root aibom.toml file under size and reference budgets, then validate config schema versions 1, 2 and 2.1."
             },
             {
               "key": "owns",
@@ -767,7 +1406,7 @@
           "indent": "",
           "newline": "\n",
           "prefix": "#",
-          "raw": "# llmnav/1 module\n# id=aibom.config.loading\n# role=Discover or load an in-root aibom.toml file under size and reference budgets, then validate config schema version 1.\n# owns=config discovery|bounded TOML loading|config schema validation\n# excludes=CLI option precedence|evidence collection\n# search=load aibom config|discover aibom.toml|validate config schema\n# invariant=Config input must be a no-follow file inside the target root and satisfy schema, size, and reference-count limits.\n# stability=contract\n# /llmnav\n",
+          "raw": "# llmnav/1 module\n# id=aibom.config.loading\n# role=Discover or load an in-root aibom.toml file under size and reference budgets, then validate config schema versions 1, 2 and 2.1.\n# owns=config discovery|bounded TOML loading|config schema validation\n# excludes=CLI option precedence|evidence collection\n# search=load aibom config|discover aibom.toml|validate config schema\n# invariant=Config input must be a no-follow file inside the target root and satisfy schema, size, and reference-count limits.\n# stability=contract\n# /llmnav\n",
           "scope": "module",
           "specVersion": "1",
           "start": 0,
@@ -776,12 +1415,13 @@
           "syntaxErrors": []
         }
       ],
-      "contentHash": "2241577571e67062864a99b3195bfa53988651b27033ed30c01d05ba45c1dfce",
+      "contentHash": "3e21308fe69b3d0ee40d9aef2bc4da1a6cfa1ca69d9a18bf77e5b1532568a4c2",
       "declarations": [
         null
       ],
       "imports": [
         "__future__",
+        "ai_bom_generator.config.graph",
         "ai_bom_generator.errors",
         "ai_bom_generator.security.file_io",
         "ai_bom_generator.security.path_policy",
@@ -794,8 +1434,8 @@
         "typing"
       ],
       "path": "src/ai_bom_generator/config/loader.py",
-      "semanticBytes": 519,
-      "sourceBytes": 5317
+      "semanticBytes": 531,
+      "sourceBytes": 5650
     },
     {
       "blocks": [],
@@ -808,7 +1448,7 @@
     },
     {
       "blocks": [],
-      "contentHash": "09899a814731a43d1240b2ba6e75b4e0bf8b24d630f012ef6fc9fac4de6cd293",
+      "contentHash": "006cc9d4816e000ec8de08e767481d3b287da5355e67716259155132732920f4",
       "declarations": [],
       "imports": [
         "__future__",
@@ -819,11 +1459,11 @@
       ],
       "path": "src/ai_bom_generator/config/sensitive_keys.py",
       "semanticBytes": 0,
-      "sourceBytes": 1848
+      "sourceBytes": 1910
     },
     {
       "blocks": [],
-      "contentHash": "6a7ae07ba3b8b8127104ff3daf37907d800656776a873989fd71015f46663b28",
+      "contentHash": "64f74ad7614f3e1695b1219b8b0a8911686fd16ec65b35664db414505494c55a",
       "declarations": [],
       "imports": [
         "ai_bom_generator.errors",
@@ -833,7 +1473,7 @@
       ],
       "path": "src/ai_bom_generator/config/spdx_document.py",
       "semanticBytes": 0,
-      "sourceBytes": 1770
+      "sourceBytes": 1798
     },
     {
       "blocks": [],
@@ -850,16 +1490,17 @@
     },
     {
       "blocks": [],
-      "contentHash": "d37da6fb6f75e880bd06edc9de1a20277f45295670ed5edafaedfb763fd45ab7",
+      "contentHash": "1c8e9a116b7ddc02a2fd62805639531edc4f8c9793c869e379ead750d38bbf96",
       "declarations": [],
       "imports": [
         "__future__",
         "ai_bom_generator.domain.source_location",
+        "ai_bom_generator.security.file_io",
         "dataclasses"
       ],
       "path": "src/ai_bom_generator/domain/artifact.py",
       "semanticBytes": 0,
-      "sourceBytes": 629
+      "sourceBytes": 904
     },
     {
       "blocks": [],
@@ -876,20 +1517,21 @@
     },
     {
       "blocks": [],
-      "contentHash": "305066312702bb38c388cbef67c23d824a12e160f630fe09f9a56c89c56da6e2",
+      "contentHash": "400efa679b3d891c2f974f0bccfcf8bc885313d3d649b10204fc1681e82979e3",
       "declarations": [],
       "imports": [
         "__future__",
         "ai_bom_generator.domain.artifact",
         "ai_bom_generator.domain.dependency",
         "ai_bom_generator.domain.generation",
+        "ai_bom_generator.domain.model_claim",
         "ai_bom_generator.domain.reference",
         "ai_bom_generator.domain.warning",
         "dataclasses"
       ],
       "path": "src/ai_bom_generator/domain/evidence.py",
       "semanticBytes": 0,
-      "sourceBytes": 1259
+      "sourceBytes": 1464
     },
     {
       "blocks": [],
@@ -902,6 +1544,21 @@
       "path": "src/ai_bom_generator/domain/generation.py",
       "semanticBytes": 0,
       "sourceBytes": 196
+    },
+    {
+      "blocks": [],
+      "contentHash": "e2e820295683e1db4f74b6fe5ec9323a00c347cb398a74975d5bcd41fb8d09af",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.domain.source_location",
+        "ai_bom_generator.domain.warning",
+        "collections.abc",
+        "dataclasses",
+        "json"
+      ],
+      "path": "src/ai_bom_generator/domain/model_claim.py",
+      "semanticBytes": 0,
+      "sourceBytes": 3126
     },
     {
       "blocks": [],
@@ -930,7 +1587,7 @@
     },
     {
       "blocks": [],
-      "contentHash": "6004a39ae2a1355bb17d89887ffa4accbcba92998b6651e92bc3ca6dee5a8c28",
+      "contentHash": "492025e46160fadd38e561e91442499c41488116b2dfa9609e6494d108c6f996",
       "declarations": [],
       "imports": [
         "__future__",
@@ -939,7 +1596,7 @@
       ],
       "path": "src/ai_bom_generator/domain/warning.py",
       "semanticBytes": 0,
-      "sourceBytes": 815
+      "sourceBytes": 1875
     },
     {
       "blocks": [],
@@ -1065,7 +1722,7 @@
           "syntaxErrors": []
         }
       ],
-      "contentHash": "51c1e5f6036be8d41c35c33aa74e314b9e6d3e4bc046eda6aaf2a2683ff3fcb2",
+      "contentHash": "557fa82289db1cd486d17c181c90a902e17ef6680c3d5e2073fc7f06f0373f82",
       "declarations": [
         null
       ],
@@ -1075,12 +1732,16 @@
         "ai_bom_generator.domain.evidence",
         "ai_bom_generator.errors",
         "ai_bom_generator.exporters.cyclonedx_schema",
+        "ai_bom_generator.exporters.package_identity",
         "ai_bom_generator.security",
-        "hashlib"
+        "hashlib",
+        "json",
+        "re",
+        "urllib.parse"
       ],
       "path": "src/ai_bom_generator/exporters/cyclonedx_json/mapper.py",
       "semanticBytes": 548,
-      "sourceBytes": 7034
+      "sourceBytes": 10134
     },
     {
       "blocks": [],
@@ -1106,6 +1767,41 @@
       "path": "src/ai_bom_generator/exporters/cyclonedx_schema.py",
       "semanticBytes": 0,
       "sourceBytes": 704
+    },
+    {
+      "blocks": [],
+      "contentHash": "8b471a2195882b2ffe10389d184bc0c932fc822897fce049eca2f16ca8764140",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.domain.dependency",
+        "ai_bom_generator.security",
+        "packaging.utils",
+        "packaging.version",
+        "urllib.parse"
+      ],
+      "path": "src/ai_bom_generator/exporters/package_identity.py",
+      "semanticBytes": 0,
+      "sourceBytes": 1037
+    },
+    {
+      "blocks": [],
+      "contentHash": "69a57f307ed6b7e0fd84d7dff6296c6a75764bfa90e87918f952daac71d8ee65",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.config",
+        "ai_bom_generator.config.spdx_document",
+        "ai_bom_generator.domain.evidence",
+        "ai_bom_generator.errors",
+        "ai_bom_generator.exporters",
+        "ai_bom_generator.security",
+        "collections.abc",
+        "dataclasses",
+        "functools",
+        "types"
+      ],
+      "path": "src/ai_bom_generator/exporters/registry.py",
+      "semanticBytes": 0,
+      "sourceBytes": 2525
     },
     {
       "blocks": [],
@@ -1207,7 +1903,7 @@
           "syntaxErrors": []
         }
       ],
-      "contentHash": "31fc8c3871a8b28882aee9f02ad4b216954f26bbb0daf536464b2858a7a0ce6a",
+      "contentHash": "910733db63e44b6c08868a3655590a2c7426ac35b96cc62966ad766d92bdb39f",
       "declarations": [
         null
       ],
@@ -1216,16 +1912,15 @@
         "ai_bom_generator",
         "ai_bom_generator.domain.dependency",
         "ai_bom_generator.domain.evidence",
-        "ai_bom_generator.domain.reference",
         "ai_bom_generator.errors",
+        "ai_bom_generator.exporters.spdx_common",
         "ai_bom_generator.security",
         "ai_bom_generator.validation",
-        "hashlib",
         "importlib"
       ],
       "path": "src/ai_bom_generator/exporters/spdx_ai/mapper.py",
       "semanticBytes": 535,
-      "sourceBytes": 11450
+      "sourceBytes": 6047
     },
     {
       "blocks": [],
@@ -1238,20 +1933,36 @@
     },
     {
       "blocks": [],
-      "contentHash": "56a4ef9b9b72e4bbf13359206f9d0846cbbaa57683140663d993ca6694c3e220",
+      "contentHash": "7fab3d8abe9a6d3bd3b3bfded755cfdfb29d2981533efa94344600e407daa69f",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.domain.dependency",
+        "ai_bom_generator.domain.evidence",
+        "ai_bom_generator.domain.reference",
+        "ai_bom_generator.errors",
+        "hashlib"
+      ],
+      "path": "src/ai_bom_generator/exporters/spdx_common.py",
+      "semanticBytes": 0,
+      "sourceBytes": 6192
+    },
+    {
+      "blocks": [],
+      "contentHash": "a680d682dee91733420c7e98b66f675866db74bde69ee41a8e479ebbc6219cde",
       "declarations": [],
       "imports": [
         "ai_bom_generator",
         "ai_bom_generator.config.spdx_document",
         "ai_bom_generator.domain.evidence",
-        "ai_bom_generator.exporters.spdx_ai",
+        "ai_bom_generator.exporters.package_identity",
+        "ai_bom_generator.exporters.spdx_common",
         "ai_bom_generator.security",
         "hashlib",
         "json"
       ],
       "path": "src/ai_bom_generator/exporters/spdx_json.py",
       "semanticBytes": 0,
-      "sourceBytes": 4132
+      "sourceBytes": 5446
     },
     {
       "blocks": [],
@@ -1266,7 +1977,7 @@
     },
     {
       "blocks": [],
-      "contentHash": "94b97784965b1ec44fe67b90c415f70beaf6a3731ace8d7fec686d3011504c75",
+      "contentHash": "670f5ddff6e3632f2afed7c501f17ac63d437b46b5b64e54e2ad6a614338da14",
       "declarations": [],
       "imports": [
         "__future__",
@@ -1274,12 +1985,31 @@
         "ai_bom_generator.security.file_io",
         "dataclasses",
         "hashlib",
-        "os",
         "pathlib"
       ],
       "path": "src/ai_bom_generator/hashing/sha256.py",
       "semanticBytes": 0,
-      "sourceBytes": 1846
+      "sourceBytes": 1506
+    },
+    {
+      "blocks": [],
+      "contentHash": "fe416a979fb1c7625ee65ca0b02cf939eb861c760b1a756dce2ba14fc89e3c3a",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.collectors.artifacts",
+        "ai_bom_generator.collectors.dependency_files",
+        "ai_bom_generator.config.graph",
+        "ai_bom_generator.config.loader",
+        "ai_bom_generator.errors",
+        "ai_bom_generator.security",
+        "json",
+        "pathlib",
+        "re",
+        "tomllib"
+      ],
+      "path": "src/ai_bom_generator/onboarding.py",
+      "semanticBytes": 0,
+      "sourceBytes": 6418
     },
     {
       "blocks": [],
@@ -1311,11 +2041,25 @@
     },
     {
       "blocks": [],
-      "contentHash": "2ccb05dd0bc151bbe78488901698bc7cea659fd85d6ba5719a5d263dce7edd71",
+      "contentHash": "b4133da68b490972e2d18c3c99faa6e0c6a0f343c5267e5f79df125446cbd847",
+      "declarations": [],
+      "imports": [
+        "base64",
+        "hashlib",
+        "html"
+      ],
+      "path": "src/ai_bom_generator/reporting/html_report.py",
+      "semanticBytes": 0,
+      "sourceBytes": 7087
+    },
+    {
+      "blocks": [],
+      "contentHash": "8d973ac025fec9ff4034503cb813904b26d14a4ea4abf98d6d1b848f31e5a8b1",
       "declarations": [],
       "imports": [
         "__future__",
         "contextlib",
+        "errno",
         "fcntl",
         "hashlib",
         "json",
@@ -1328,11 +2072,44 @@
       ],
       "path": "src/ai_bom_generator/reporting/json_writer.py",
       "semanticBytes": 0,
-      "sourceBytes": 6621
+      "sourceBytes": 10158
     },
     {
       "blocks": [],
-      "contentHash": "f9af6195a80249e0fb1ac6946b1ca1f5207c86c3c60bcbb40e24c9645908d2ab",
+      "contentHash": "fe6c297462917c112335f14eab9f13ce4b8d5ae68ec33c251768d0cb6d527e78",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.review.io",
+        "os",
+        "pathlib",
+        "tempfile"
+      ],
+      "path": "src/ai_bom_generator/reporting/publish.py",
+      "semanticBytes": 0,
+      "sourceBytes": 1447
+    },
+    {
+      "blocks": [],
+      "contentHash": "ac8b02c92dbb907a5d606648e56318a0b42f7ba902f026758add21a6b44785cf",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.bundle.coverage",
+        "ai_bom_generator.bundle.detailed",
+        "ai_bom_generator.reporting.html_report",
+        "ai_bom_generator.reporting.publish",
+        "ai_bom_generator.review.io",
+        "ai_bom_generator.security",
+        "collections",
+        "dataclasses",
+        "xml.etree.ElementTree"
+      ],
+      "path": "src/ai_bom_generator/reporting/release.py",
+      "semanticBytes": 0,
+      "sourceBytes": 9550
+    },
+    {
+      "blocks": [],
+      "contentHash": "a568157d1e8433e9494e6fe90dc111ce19c01161401f60dd14f3c30d4dba48c5",
       "declarations": [],
       "imports": [
         "__future__",
@@ -1344,7 +2121,7 @@
       ],
       "path": "src/ai_bom_generator/reporting/summary.py",
       "semanticBytes": 0,
-      "sourceBytes": 1548
+      "sourceBytes": 1735
     },
     {
       "blocks": [],
@@ -1362,6 +2139,82 @@
     },
     {
       "blocks": [],
+      "contentHash": "5dd89bb17d9e2003ff9e02c800a86b8e319ffc8d48cb4eae93cc2fd6ea750f1d",
+      "declarations": [],
+      "imports": [],
+      "path": "src/ai_bom_generator/review/__init__.py",
+      "semanticBytes": 0,
+      "sourceBytes": 54
+    },
+    {
+      "blocks": [],
+      "contentHash": "f8b87a1766349ce63a6aba620bd918b981e8fb9b770374933c90ac0908beaf6a",
+      "declarations": [],
+      "imports": [
+        "__future__",
+        "ai_bom_generator.bundle.graph",
+        "ai_bom_generator.errors",
+        "ai_bom_generator.exporters.cyclonedx_schema",
+        "ai_bom_generator.exporters.spdx_ai.mapper",
+        "ai_bom_generator.review.io",
+        "dataclasses",
+        "pathlib",
+        "re"
+      ],
+      "path": "src/ai_bom_generator/review/bom.py",
+      "semanticBytes": 0,
+      "sourceBytes": 8334
+    },
+    {
+      "blocks": [],
+      "contentHash": "74d493abb5188e7be17abc6d66a66498d571c8c9972fcdc98260675edb8a4c65",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.review.bom",
+        "ai_bom_generator.review.io",
+        "ai_bom_generator.security",
+        "collections",
+        "json"
+      ],
+      "path": "src/ai_bom_generator/review/diff.py",
+      "semanticBytes": 0,
+      "sourceBytes": 3290
+    },
+    {
+      "blocks": [],
+      "contentHash": "691e3f97b2c6614507df9e21eb477f06b1acf8ecf1ed26687a8879d8795f3d0f",
+      "declarations": [],
+      "imports": [
+        "__future__",
+        "ai_bom_generator.security.file_io",
+        "hashlib",
+        "json",
+        "pathlib",
+        "re"
+      ],
+      "path": "src/ai_bom_generator/review/io.py",
+      "semanticBytes": 0,
+      "sourceBytes": 4401
+    },
+    {
+      "blocks": [],
+      "contentHash": "a79c320b694b9d4e683f87fd7938efc5263a601632d0342d65e3903b433093fc",
+      "declarations": [],
+      "imports": [
+        "ai_bom_generator.bundle.store",
+        "ai_bom_generator.errors",
+        "ai_bom_generator.hashing",
+        "ai_bom_generator.review.bom",
+        "ai_bom_generator.review.io",
+        "ai_bom_generator.validation",
+        "pathlib"
+      ],
+      "path": "src/ai_bom_generator/review/verify.py",
+      "semanticBytes": 0,
+      "sourceBytes": 4706
+    },
+    {
+      "blocks": [],
       "contentHash": "d4c69863e841f53ab16dfcbe3f31de3b7040b3363330cbfbac95c0a05387af5e",
       "declarations": [],
       "imports": [
@@ -1375,11 +2228,12 @@
     },
     {
       "blocks": [],
-      "contentHash": "2aa691ec7016135ee8b8b27d48570acfc63ca6a01303dd52be813c569a53dfa2",
+      "contentHash": "7ae655e49dfda256905ee37212b40d5c9d7de25f357866a779dd50b6b732a892",
       "declarations": [],
       "imports": [
         "__future__",
         "contextlib",
+        "dataclasses",
         "os",
         "pathlib",
         "stat",
@@ -1387,7 +2241,7 @@
       ],
       "path": "src/ai_bom_generator/security/file_io.py",
       "semanticBytes": 0,
-      "sourceBytes": 1128
+      "sourceBytes": 1584
     },
     {
       "blocks": [
@@ -1478,7 +2332,7 @@
           "syntaxErrors": []
         }
       ],
-      "contentHash": "6a3a8586da6cbd15c0211d381150cefc243839daa18d03c70f28a3b3d6e71eef",
+      "contentHash": "589c70cf70c1d11957e3b2cc52e9e63ab832ddbb996033b2b5b37eb332b3f9af",
       "declarations": [
         null
       ],
@@ -1489,20 +2343,21 @@
       ],
       "path": "src/ai_bom_generator/security/path_policy.py",
       "semanticBytes": 553,
-      "sourceBytes": 4073
+      "sourceBytes": 6184
     },
     {
       "blocks": [],
-      "contentHash": "95a40dbecdddb2a5b047353972e8fdb4d015b94afde620801d78c5dd47600bbf",
+      "contentHash": "da1c10e218e79cdf028b1cd6889bb1b0ceacca6176aaf206e047278626cea2c5",
       "declarations": [],
       "imports": [
         "__future__",
         "re",
-        "typing"
+        "typing",
+        "urllib.parse"
       ],
       "path": "src/ai_bom_generator/security/redaction.py",
       "semanticBytes": 0,
-      "sourceBytes": 3102
+      "sourceBytes": 4378
     },
     {
       "blocks": [],
@@ -1517,21 +2372,24 @@
     },
     {
       "blocks": [],
-      "contentHash": "9fdbbde0d5564939016d79ead39981dccc72b4e2eb4bf7bd2fb0aa3467a2eccf",
+      "contentHash": "5b5ffec9870e5952b86a55bef55f92b6d94b9aaea89172f8b6b8297076160657",
       "declarations": [],
       "imports": [
         "__future__",
         "dataclasses",
+        "functools",
         "json",
         "jsonschema",
         "pathlib",
+        "referencing",
+        "referencing.exceptions",
         "typing"
       ],
       "path": "src/ai_bom_generator/validation/json_schema.py",
       "semanticBytes": 0,
-      "sourceBytes": 1541
+      "sourceBytes": 2795
     }
   ],
-  "indexerVersion": 7,
+  "indexerVersion": 11,
   "schemaVersion": 1
 }

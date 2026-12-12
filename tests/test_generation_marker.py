@@ -138,14 +138,14 @@ class GenerationMarkerTests(unittest.TestCase):
 
             from ai_bom_generator.collectors import pipeline
 
-            original_collect_git = pipeline._collect_git
+            original_collect_git = pipeline.collect_git
 
             def collect_git_then_start_write(policy, warnings):
                 result = original_collect_git(policy, warnings)
                 marker.write_bytes(_marker_payload("generation-2", state="writing"))
                 return result
 
-            with patch.object(pipeline, "_collect_git", side_effect=collect_git_then_start_write):
+            with patch.object(pipeline, "collect_git", side_effect=collect_git_then_start_write):
                 with self.assertRaises(CollectorError):
                     generate_bom(options)
 

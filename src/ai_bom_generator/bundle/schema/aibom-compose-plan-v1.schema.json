@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bundle composition plan",
+  "type": "object",
+  "required": ["schema_version", "sources"],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$"},
+    "endpoint": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}\\.[a-z][a-z0-9_-]{0,63}$"}
+  },
+  "properties": {
+    "schema_version": {"const": "1"},
+    "sources": {
+      "type": "array", "minItems": 2, "maxItems": 32,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "path"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "path": {"type": "string", "minLength": 1},
+          "evidence_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    },
+    "links": {
+      "type": "array", "maxItems": 1000,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["from", "type", "to"],
+        "properties": {
+          "from": {"$ref": "#/$defs/endpoint"},
+          "to": {"$ref": "#/$defs/endpoint"},
+          "type": {"enum": ["derived-from", "contains", "trained-on", "evaluated-with", "depends-on", "generated-by"]}
+        }
+      }
+    },
+    "shared": {
+      "type": "array", "maxItems": 1000,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "members"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "members": {
+            "type": "array", "minItems": 2, "maxItems": 32, "uniqueItems": true,
+            "items": {"$ref": "#/$defs/endpoint"}
+          }
+        }
+      }
+    }
+  }
+}

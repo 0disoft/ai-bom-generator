@@ -1,0 +1,213 @@
+{
+  "claims": [
+    {
+      "evidence_id": "f874648ea40f693f9cd05d25f740d126e32e60c77e2424990c30d4b73d0584a7",
+      "field": "artifact",
+      "origin": "declared",
+      "source": {
+        "field": "evals-0.artifact",
+        "path": "aibom.toml"
+      },
+      "status": "reported",
+      "subject": "evals-0",
+      "value": "evals/result.json",
+      "value_type": "string"
+    },
+    {
+      "evidence_id": "d5508635c4b1d03b469b7a71b7e75f03c640f93ef01b36c40e6cfa8780dd15e9",
+      "field": "model_card",
+      "origin": "declared",
+      "source": {
+        "field": "root.model_card",
+        "path": "aibom.toml"
+      },
+      "status": "reported",
+      "subject": "root",
+      "value": "MODEL_CARD.md",
+      "value_type": "string"
+    },
+    {
+      "evidence_id": "1082d72f2b464dd12e8a3f46388712e9a4b6e32cc94fa8c38800eb481317e203",
+      "field": "type",
+      "origin": "declared",
+      "source": {
+        "field": "dependencies-0.type",
+        "path": "aibom.toml"
+      },
+      "status": "reported",
+      "subject": "dependencies-0",
+      "value": "pip",
+      "value_type": "string"
+    },
+    {
+      "evidence_id": "7f940787a07bab1560f905c43a70c6af000b982695125cc57c7c36c9d1fbd37d",
+      "field": "path",
+      "origin": "declared",
+      "source": {
+        "field": "prompts-0.path",
+        "path": "aibom.toml"
+      },
+      "status": "reported",
+      "subject": "prompts-0",
+      "value": "prompts/system.txt",
+      "value_type": "string"
+    },
+    {
+      "evidence_id": "15507aff1a69e7931c291cb809890382fd5c568fc92ce0c66a8c8e16a0563411",
+      "field": "license_declared",
+      "origin": "declared",
+      "source": {
+        "field": "datasets-0.license_declared",
+        "path": "aibom.toml"
+      },
+      "status": "unknown",
+      "subject": "datasets-0",
+      "value": "NOASSERTION",
+      "value_type": "string"
+    },
+    {
+      "evidence_id": "4182c20f9c4efd16e97313a20c7f2960b9568a59c781611d86dcbdd39c89b32e",
+      "field": "name",
+      "origin": "declared",
+      "source": {
+        "field": "datasets-0.name",
+        "path": "aibom.toml"
+      },
+      "status": "reported",
+      "subject": "datasets-0",
+      "value": "example-dataset",
+      "value_type": "string"
+    },
+    {
+      "evidence_id": "3ffbed7fd8c212b47cedbf73215b50a175cf9620f528be67d309143c517f50a6",
+      "field": "version",
+      "origin": "declared",
+      "source": {
+        "field": "datasets-0.version",
+        "path": "aibom.toml"
+      },
+      "status": "reported",
+      "subject": "datasets-0",
+      "value": "2026-07",
+      "value_type": "string"
+    },
+    {
+      "evidence_id": "7bbb7d0b5964a7d9fc3a0590c87299618575439c16d89c9a107908f5e67d70ac",
+      "field": "path",
+      "origin": "declared",
+      "source": {
+        "field": "training-0.path",
+        "path": "aibom.toml"
+      },
+      "status": "reported",
+      "subject": "training-0",
+      "value": "train.py",
+      "value_type": "string"
+    },
+    {
+      "evidence_id": "056fcf2cf315f7b554716c04664a89ce5f024910509c34bfce306787c42ff11a",
+      "field": "include_content",
+      "origin": "declared",
+      "source": {
+        "field": "prompts-0.include_content",
+        "path": "aibom.toml"
+      },
+      "status": "reported",
+      "subject": "prompts-0",
+      "value": false,
+      "value_type": "boolean"
+    },
+    {
+      "evidence_id": "593df64e0197e5a57ae8b3a01cbe9447da52d236b45615e512210adeaec252b0",
+      "field": "name",
+      "origin": "declared",
+      "source": {
+        "field": "prompts-0.name",
+        "path": "aibom.toml"
+      },
+      "status": "reported",
+      "subject": "prompts-0",
+      "value": "system-prompt",
+      "value_type": "string"
+    },
+    {
+      "evidence_id": "575b241d72a8c2e1a9e1c8740507280dd4bcf89c375bee52e25969d505457372",
+      "field": "name",
+      "origin": "declared",
+      "source": {
+        "field": "evals-0.name",
+        "path": "aibom.toml"
+      },
+      "status": "reported",
+      "subject": "evals-0",
+      "value": "smoke-eval",
+      "value_type": "string"
+    },
+    {
+      "evidence_id": "8b3209a8bc4d3a58a42e6b35d64832685ee6d00559dad26874ec476e9716a8db",
+      "field": "version",
+      "origin": "declared",
+      "source": {
+        "field": "root.version",
+        "path": "aibom.toml"
+      },
+      "status": "reported",
+      "subject": "root",
+      "value": "0.1.0",
+      "value_type": "string"
+    },
+    {
+      "evidence_id": "571cf6f53116c397bd9b7868b9a7893ab1e070f30c83290bfb1636e8fcb4783b",
+      "field": "license_declared",
+      "origin": "declared",
+      "source": {
+        "field": "root.license_declared",
+        "path": "aibom.toml"
+      },
+      "status": "unknown",
+      "subject": "root",
+      "value": "NOASSERTION",
+      "value_type": "string"
+    },
+    {
+      "evidence_id": "fd6159a5eb6eb38c69b7ebc655da1477d083576aa2aa650014da7c1e5c18603b",
+      "field": "uri",
+      "origin": "declared",
+      "source": {
+        "field": "datasets-0.uri",
+        "path": "aibom.toml"
+      },
+      "status": "reported",
+      "subject": "datasets-0",
+      "value": "https://example.invalid/datasets/example",
+      "value_type": "string"
+    },
+    {
+      "evidence_id": "6dde5eaf3c00226fde3e7d540f7fb32bd4006170660d087ab462ce2e53731a6d",
+      "field": "name",
+      "origin": "declared",
+      "source": {
+        "field": "root.name",
+        "path": "aibom.toml"
+      },
+      "status": "reported",
+      "subject": "root",
+      "value": "example-model",
+      "value_type": "string"
+    },
+    {
+      "evidence_id": "d171704a37a0b142838e7c2a9b42e0d7467f95483385f7828c3f55e9b394aa83",
+      "field": "path",
+      "origin": "declared",
+      "source": {
+        "field": "dependencies-0.path",
+        "path": "aibom.toml"
+      },
+      "status": "reported",
+      "subject": "dependencies-0",
+      "value": "requirements.lock",
+      "value_type": "string"
+    }
+  ],
+  "schema_version": "1"
+}

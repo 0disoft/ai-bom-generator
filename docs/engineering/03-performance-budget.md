@@ -47,6 +47,20 @@ Persistent digest reuse is rejected: path, size, inode, and modification time do
 not establish identical bytes. Rehashing is required for current evidence; an
 external content-addressed immutable store can be used as caller-owned input.
 
+Version 1.2 optionally caches strict model exports after collection, one
+file per project, subject and format. Reads use the existing 64 MiB
+report ceiling. The cache saves exporter work but still incurs hashing,
+serialization, validation and local I/O. Small builds may see no speedup.
+Composition loads up to 32 source bundles and keeps the combined graph
+and exports in memory. Source artifact files are read only if a separate
+verification specifies the model directory.
+
+Config 2.1 per-model sources have a separate 32 MiB total read budget
+per invocation, charged once per unique source including malformed reads.
+Config JSON is capped at 1 MiB, card front matter at 64 KiB and index JSON
+at 4 MiB with 4,096 distinct shard paths per index. The independent header
+budget and artifact selection ceilings still apply.
+
 Explicit dependency-file parsing has separate fixed limits:
 
 - 4 MiB maximum dependency-file read size.
@@ -58,10 +72,33 @@ Explicit dependency-file parsing has separate fixed limits:
 - 128 declared package sources and 64 nested JSON levels per Pipenv lockfile.
   Duplicate JSON keys are rejected.
 
-When a dependency limit is hit, the original file reference remains in the BOM,
+When a per-file dependency limit is hit, the original file reference remains in the BOM,
 no package components are emitted for that file, and the collector emits
 `DEPENDENCY_FILE_LIMIT_EXCEEDED`. Artifact hash deduplication occurs before the
 per-package limit is checked.
+
+### Dependency run limits
+
+Each check or generate run reserves up to 16 MiB across supported files
+in declaration order, equivalent to four maximum-size files. The snapshot
+reserves its initial size before reading, even if parsing later fails.
+Unsupported formats, per-file byte rejections and `parse = false` consume
+no input bytes. The collector accepts up to 10,000 packages and 50,000
+artifact hash records after per-file deduplication, before cross-file merging.
+These caps allow two full 5,000-package files with five hashes per package
+on average, subject to input bytes. The first overflow emits one
+`DEPENDENCY_RUN_LIMIT_EXCEEDED`. Only packages from earlier files survive.
+The offending file can still consume one bounded parser workspace. All
+references remain. These are collection limits, not process memory limits.
+
+### Opt-in metadata inspection
+
+The [config contract](../contracts/config-v1.md#local-model-evidence) bounds
+header reads separately from hashing. Read in relative path order after
+selection, including with parallel hashing. Limit header inspection to 64
+files and 32 MiB total. Only digest and ordinary file identity checks cover
+the complete artifact. Retain normalized claims only. Check skips hashing
+and inspects enabled headers under the same limits.
 
 ## Required Evidence
 
@@ -88,6 +125,49 @@ recorded performance decision.
 - Merge-blocking validation: VALIDATION.md
 - Related checklist: CHECKLIST.md
 
+## v0.12 workload measurements and decisions
+
+Run `uv run --python 3.12 python scripts/benchmark_workloads.py --check`
+for the PR profile. Its ceiling pairs (seconds, traced MiB) cover a 16 MiB
+file (3, 4), ten 1 MiB shards (3, 4), collection of sixteen 1 MiB files
+with one and four workers (5, 10 each), 1,000 entries (5, 12), 100 packages
+from uv.lock (5, 24), SPDX generation (6, 32) and dual generation (10, 64).
+The export checks verify component counts after committing output.
+
+Use `--full` instead of `--check` for the weekly and manual CI profile.
+This local Linux CPython 3.12 comparison uses the v0.11 working tree and
+v0.12 on synthetic inputs. Times are median seconds over three runs.
+Peak MiB comes from a separate tracemalloc run and excludes OS caches.
+Construction is outside the timed section. Sparse zero-filled files and
+concurrent host activity limit comparisons with physical storage.
+
+| Workload | Before s | After s | Before MiB | After MiB |
+| --- | ---: | ---: | ---: | ---: |
+| SHA-256 1 GiB | 0.548 | 0.572 | 2.01 | 1.01 |
+| SHA-256 4 GiB | 2.176 | 2.217 | 2.01 | 1.01 |
+| 10 × 8 MiB serial | 0.051 | 0.043 | 2.01 | 1.01 |
+| 100 × 8 MiB serial | 0.514 | 0.431 | 2.02 | 1.02 |
+| Scan 10,000 entries | 0.513 | 0.261 | 0.37 | 0.27 |
+| Scan 100,000 entries | 5.146 | 2.561 | 2.46 | 2.52 |
+| uv.lock 5,000 packages | 0.142 | 0.137 | 7.69 | 7.69 |
+| SPDX 5,000 packages | 0.633 | 0.614 | 26.43 | 13.66 |
+| SPDX + CycloneDX 5,000 packages | 19.434 | 2.386 | 39.60 | 24.62 |
+
+- A reusable read buffer reduces peak hash allocations. Keep one worker
+  by default. For 16 × 64 MiB files, actual collection took 0.547 s
+  (1.06 MiB) with one worker and 0.145 s (4.10 MiB)
+  with four. Work is submitted in ordered batches. No digest cache is used.
+- The scan uses `**/*.bin`. Matching the final segment directly avoids
+  recursive state per entry. Complex globs retain the general matcher.
+- JSON staging batches encoder fragments around 64 Ki characters and
+  hashes the emitted UTF-8 bytes including the final LF. A single large
+  string can exceed a batch. Exporters still hold document objects in memory.
+- With streaming but before the uniqueness change, dual output took
+  17.398 s. Draft 7 uniqueness for object arrays can compare every pair.
+  Distinct string `bom-ref` values prove inequality in one pass. All other
+  cases delegate to the original keyword, and item validation still runs.
+  The full profile measures performance without enforcing local timings.
+
 ## Review Blockers
 
 - A change reads entire large artifacts into memory when streaming would preserve digest behavior.
@@ -95,3 +175,22 @@ recorded performance decision.
 - A change adds broad recursive scanning without include/exclude boundaries.
 - A change weakens validation or hides skipped checks.
 - A change lacks failure, recovery, security, performance, or test evidence where relevant.
+
+## v1.5 release review and projection cache
+
+A local CPython 3.12.16 comparison used one synthetic model, one artifact,
+1,000 uv packages and one CycloneDX export. The baseline and current
+directories contained identical copies of the same collected v1.4 bundle.
+Compare v1.4 verify, policy with a model.name rule and baseline, and detailed
+diff with v1.5 review using the same options. After warm-up, median in-process
+CLI time across three trials dropped from 2.389 s to 1.073 s. Calls to
+verified_contents fell from five to two and bundle JSON reads from 40 to 16.
+Each additional listed projection costs one read per input.
+
+A separate tracemalloc run covered one warm project_subject hit including
+a new cache instance, fingerprinting, reading and checksum validation. Peak
+additional traced bytes fell from 4,463,228 to 3,248,227. Collection, artifact
+hashing and publication were outside this measurement. Cache files use compact
+JSON. Component hashes live only for the current generation. These local
+observations are workload-specific. The regression suite checks read counts,
+cache invalidation and component reuse without host-dependent timing thresholds.

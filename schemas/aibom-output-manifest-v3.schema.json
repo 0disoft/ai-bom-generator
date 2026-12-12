@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "output-manifest-v3",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generation_id",
+    "evidence_id",
+    "status",
+    "files"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "ai-bom-output-manifest/v3"
+      ]
+    },
+    "generation_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{32}$"
+    },
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "status": {
+      "enum": [
+        "committed"
+      ]
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "role",
+          "path",
+          "sha256",
+          "size_bytes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "enum": [
+              "graph",
+              "claims",
+              "observations",
+              "identities",
+              "summary",
+              "warning_report",
+              "bom"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "subject": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "format": {
+            "type": "string"
+          }
+        },
+        "if": {
+          "properties": {
+            "role": {
+              "const": "bom"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "subject",
+            "format"
+          ]
+        },
+        "else": {
+          "maxProperties": 4
+        }
+      },
+      "minItems": 7,
+      "maxItems": 102
+    }
+  }
+}

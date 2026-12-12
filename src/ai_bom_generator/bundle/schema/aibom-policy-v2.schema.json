@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bounded evidence policy v2",
+  "type": "object", "required": ["schema_version", "rules"], "additionalProperties": false,
+  "$defs": {"id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$"}},
+  "properties": {
+    "schema_version": {"const": "2"},
+    "rules": {
+      "type": "array", "minItems": 1, "maxItems": 100,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "subject", "require"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "subject": {"const": "model"},
+          "model_id": {"$ref": "#/$defs/id"},
+          "path": {
+            "type": "array", "maxItems": 4,
+            "items": {"enum": ["derived-from", "contains", "trained-on", "evaluated-with", "depends-on", "generated-by"]}
+          },
+          "require": {"enum": [
+            "model.name", "model.version", "model.license_declared", "model.model_type", "model.base_model",
+            "model.library_name", "model.pipeline_tag", "model.architectures", "model.revision_unchanged",
+            "model.evidence_preserved", "dataset.license_declared", "dataset.name", "dataset.version",
+            "dataset.revision_unchanged", "artifact.sha256", "artifact.revision_unchanged", "artifact.content_unchanged"
+          ]},
+          "origin": {"type": "array", "items": {"enum": ["declared", "parsed", "observed"]}, "minItems": 1, "uniqueItems": true},
+          "quantifier": {"enum": ["all", "any", "none"]},
+          "on_unknown": {"enum": ["report", "block"]},
+          "changed_only": {"type": "boolean"}
+        },
+        "allOf": [
+          {"if": {"properties": {"require": {"pattern": "^(dataset|artifact)[.]"}}},
+           "then": {"required": ["path"], "properties": {"path": {"minItems": 1}}}},
+          {"if": {"properties": {"require": {"pattern": "(_unchanged|_preserved)$"}}},
+           "then": {"not": {"required": ["origin"]}}},
+          {"if": {"properties": {"require": {"const": "artifact.sha256"}}},
+           "then": {"properties": {"origin": {"const": ["observed"]}}}}
+        ]
+      }
+    }
+  }
+}

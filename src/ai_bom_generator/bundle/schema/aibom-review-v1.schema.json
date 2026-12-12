@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Collected bundle review v1",
+  "type": "object",
+  "required": ["schema_version", "status", "exit_code"],
+  "properties": {"schema_version": {"const": "ai-bom-review/v1"}},
+  "oneOf": [
+    {
+      "required": ["verification", "policy", "comparison"],
+      "properties": {
+        "verification": {
+          "type": "object",
+          "required": ["schema_version", "status", "exit_code", "evidence_id", "summary", "files", "formats", "artifacts_checked"],
+          "properties": {
+            "schema_version": {"const": "ai-bom-verify/v1"},
+            "status": {"const": "verified"},
+            "exit_code": {"const": 0},
+            "evidence_id": {"$ref": "#/$defs/id"},
+            "summary": {"type": "object", "required": ["evidence_id", "exit_code", "policy"]},
+            "files": {"type": "integer", "minimum": 1},
+            "formats": {"type": "array", "items": {"type": "string"}},
+            "artifacts_checked": {"type": "integer", "minimum": 0}
+          },
+          "additionalProperties": false
+        },
+        "policy": {
+          "type": ["object", "null"],
+          "required": ["schema_version", "status", "exit_code", "evidence_id", "baseline", "counts", "results"],
+          "properties": {
+            "schema_version": {"const": "ai-bom-policy/v1"},
+            "status": {"enum": ["allowed", "unknown", "blocked"]},
+            "evidence_id": {"$ref": "#/$defs/id"},
+            "baseline": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+            "counts": {"type": "object"},
+            "results": {"type": "array"},
+            "exit_code": {"enum": [0, 10]}
+          },
+          "additionalProperties": false
+        },
+        "comparison": {
+          "type": ["object", "null"],
+          "required": ["schema_version", "status", "exit_code", "previous", "current", "counts", "changes"],
+          "properties": {
+            "schema_version": {"enum": ["ai-bom-diff/v2", "ai-bom-diff-detailed/v1"]},
+            "status": {"enum": ["unchanged", "changed", "blocked"]},
+            "previous": {"$ref": "#/$defs/id"},
+            "current": {"$ref": "#/$defs/id"},
+            "counts": {"type": "object"},
+            "changes": {"type": "array"},
+            "format": {"const": "evidence-graph/v1"},
+            "exit_code": {"enum": [0, 10]}
+          },
+          "additionalProperties": false
+        }
+      },
+      "oneOf": [
+        {"properties": {"status": {"const": "passed"}, "exit_code": {"const": 0}}},
+        {"properties": {"status": {"const": "blocked"}, "exit_code": {"const": 10}}}
+      ]
+    },
+    {
+      "required": ["error", "role"],
+      "properties": {
+        "status": {"const": "failed"},
+        "exit_code": {"const": 20},
+        "error": {"type": "string"},
+        "role": {"type": "string"}
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {"id": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+}

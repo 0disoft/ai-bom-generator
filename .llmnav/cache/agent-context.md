@@ -10,6 +10,7 @@ Keep semantic IDs stable across moves and renames.
 ## Module catalogs
 
 * aibom.app: .llmnav/cache/modules/aibom.app.txt (1 cards)
+* aibom.bundle: .llmnav/cache/modules/aibom.bundle.txt (1 cards)
 * aibom.cli: .llmnav/cache/modules/aibom.cli.txt (1 cards)
 * aibom.config: .llmnav/cache/modules/aibom.config.txt (1 cards)
 * aibom.dependencies: .llmnav/cache/modules/aibom.dependencies.txt (1 cards)

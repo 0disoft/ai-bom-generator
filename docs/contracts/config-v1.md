@@ -28,7 +28,8 @@ the CLI uses inline defaults and reports missing optional metadata as warnings.
 ## Sections
 
 - `warning_policy.missing_metadata`: `warn` or `fail`; unsupported-field
-  warnings are not separately configurable.
+  warnings are not separately configurable in TOML. The CLI can select
+  individual warning codes for a run with repeatable `--fail-on CODE`.
 - `generation.marker`: optional target-root-relative producer generation marker
   path governed by ADR 0004.
 - `output.format`: `cyclonedx-json-1.7`, `spdx-ai` or `spdx-json-3.0.1`.
@@ -37,6 +38,7 @@ the CLI uses inline defaults and reports missing optional metadata as warnings.
   These are required only for the compatibility format; CLI
   `--document-created` can supply or override `created`.
 - `model`: declared model metadata and model-card path.
+- `metadata`: optional local evidence switches, each boolean and off by default.
 - `artifacts`: include and exclude patterns for model artifacts and checkpoints,
   plus explicit opt-in artifact discovery.
 - `dependencies`: explicit dependency-file references, scalar metadata, and an
@@ -67,6 +69,58 @@ It intentionally allows
 unknown nested values in metadata/reference
 objects so the collector can emit `UNSUPPORTED_CONFIG_FIELD` warnings instead of
 silently dropping user intent.
+
+## Local model evidence
+
+The three independent `[metadata]` settings apply to check and generate.
+No fallback to parent directories, alternate filenames or network lookup
+is permitted. Unknown switches or non-booleans fail config validation.
+
+| Switch | Source | Limit |
+| --- | --- | --- |
+| `config_json` | Root `config.json`, UTF-8 object | 1 MiB |
+| `model_card` | Configured card or root `MODEL_CARD.md`, UTF-8 YAML between initial standalone `---` lines | 64 KiB including delimiters, depth 16 |
+| `artifact_headers` | Selected .safetensors or .gguf files in sorted relative path order | 4 MiB each, 32 MiB in total, 64 files |
+
+Config and card fields are limited to model_type, architectures, library_name,
+pipeline_tag, license, license_declared and base_model. Values are printable
+strings of up to 512 UTF-8 bytes after normalization. Architectures and base
+models also accept lists of up to 16 identifiers normalized to sorted distinct
+comma-separated values. YAML scalars are text. Tags, anchors, aliases and
+duplicate keys are rejected. Card prose, unlisted fields, tensor names and
+tokenizer entries are omitted.
+
+Both binary readers report format and tensor count (at most 50,000).
+SafeTensors reports dtype labels and explicit __metadata__ model_type,
+architecture, quantization and quantization_method values. GGUF v2/v3
+little-endian reports the version, numeric GGML type IDs, general.architecture,
+general.license, general.file_type and general.quantization_version when
+present. Limit GGUF to 4,096 metadata pairs and 262,144 elements per flat
+array. Nested arrays and unrecognized structural encodings are unsupported.
+Headers allow at most 32 distinct tensor types. Inspection checks structure
+and bounds. It cannot certify tensor payload integrity or model correctness.
+
+When enabled, claims include corresponding scalar declarations from `[model]`
+with their configuration locations. Each has a field, string value, origin
+(declared, parsed or observed), source (relative path, field and collector)
+and status (reported or conflict). Normalize architecture to model_type and
+license to license_declared. Compare non-masked model-level values after
+trimming. Ignore empty values and NOASSERTION. Compare architectures and
+base_model as sets of trimmed identifiers, accepting comma-separated
+scalar representations. Preserve original list order in typed claims.
+Warn once per differing field per model. In graph configurations, declared
+aliases also participate when optional metadata reads are disabled.
+Shard-specific type, quantization and count claims remain independent.
+No observation replaces the model's declared identity or license.
+
+CycloneDX stores the JSON array in the metadata component property
+`ai-bom:model-evidence`. SPDX preview stores `aiBom:modelEvidence` directly
+on the AI package and compatible SPDX stores it in the package's JSON comment.
+Absent claims add no property. A missing, unsupported, malformed or changed
+source produces `MODEL_METADATA_INVALID`. Oversized sources or exhausted
+budgets produce `MODEL_METADATA_LIMIT_EXCEEDED`. Omit the affected claims,
+preserve selected hashes and use `--fail-on MODEL_METADATA_CONFLICT` to
+gate disagreements. Existing required-path and symlink rules still apply.
 
 ## Artifact Discovery
 
@@ -172,8 +226,112 @@ artifact hash records, where equal digests from different artifact locators
 remain separate evidence. Unsupported or malformed source evidence warns and remains
 absent rather than being fabricated.
 
+Across all dependency declarations, check and generate reserve at most
+16 MiB of input and accept up to 10,000 package records and 50,000 artifact
+hash records. Counts apply after file-level normalization and before merging
+files. The first run overflow emits `DEPENDENCY_RUN_LIMIT_EXCEEDED` and
+leaves that file and later files as references only. Declaration order
+determines which files have priority. These limits are fixed.
+
 ## Review Blockers
 
 - Config accepts implicit secrets or network credentials without a redaction policy.
 - Config requires prompt, dataset, eval, or model-card contents to be copied into output.
 - Config permits target-root escape or symlink escape by default.
+
+## Graph configuration v2
+
+The standalone schema is `schemas/aibom-config-v2.schema.json`. Use
+`schema_version = "2"` and at least one entry in `models`. All IDs are
+globally unique and match `^[a-z][a-z0-9_-]{0,63}$`. Up to 32 models share
+one collection and up to 256 include patterns. The following example declares
+two models with separate artifacts and one explicit derivation.
+
+```toml
+schema_version = "2"
+
+[coverage]
+profile = "release_v1"
+fields = ["license_declared", "model_type"]
+
+[[models]]
+id = "base"
+name = "Base"
+model_type = "example"
+parameters = 7000000000
+architectures = ["ExampleModel"]
+
+[[models]]
+id = "tuned"
+name = "Adapter"
+
+[[artifacts]]
+id = "weights"
+owner = "base"
+include = ["base/*.safetensors"]
+
+[[artifacts]]
+id = "adapter"
+owner = "tuned"
+include = ["adapter/*.safetensors"]
+
+[[datasets]]
+id = "training_set"
+name = "Training subset"
+
+[[relationships]]
+from = "tuned"
+type = "derived-from"
+to = "base"
+
+[[relationships]]
+from = "tuned"
+type = "trained-on"
+to = "training_set"
+```
+
+Each reference in dependencies, datasets, prompts, evals and training has
+an ID and optional model owner. An owner implies a contains edge. Explicit
+edges support derived-from, contains, trained-on, evaluated-with, depends-on
+and generated-by. Derivation is acyclic between models. Endpoints must exist.
+Unassigned references stay in the graph. A single model projects all references
+for compatibility. A multi-model export selects explicitly linked references.
+
+Move artifact exclude, discovery and limits into `[selection]`. Multiple
+subjects require explicit includes. Root config.json and card parsing are
+limited to one subject. Header observation supports multiple subjects.
+Use finite JSON-compatible metadata. Arrays and objects are preserved as
+typed claims. No types or links are inferred when importing old BOMs.
+
+## Per-model sources in config 2.1
+
+Set `schema_version = "2.1"` and use the optional `[models.metadata]`
+table immediately after each corresponding `[[models]]`. Its only keys
+are `config_json`, `model_card` and `shard_index`. Each value is a
+normalized project-relative path with forward slashes. Use a single
+format for each path. Avoid combining a root switch with a per-model
+source of the same kind. The root model-card and config switches still
+require a single model. A plain `models.model_card` remains a reference.
+See `schemas/aibom-config-v2.1.schema.json`.
+
+Config and card reads retain the field allowlist and strict masking. Shared
+sources are read once and compared with each model independently. Config
+2.1 identifies conflict warnings by model and field. Unique scoped reads
+share a 32 MiB budget. The individual limits are 1 MiB for JSON config,
+64 KiB for initial YAML front matter and 4 MiB per shard index. Invalid
+sources are omitted with warnings. Unsafe configuration paths fail early.
+
+A `.safetensors.index.json` file must have a nonempty `weight_map`
+with unique tensor keys. Values are normalized relative paths ending in
+`.safetensors`, resolved under the index directory. Multiple tensors may
+reference one shard. Up to 4,096 distinct paths are allowed. Presence
+checks never open weights or extend artifact selection. A duplicate means
+several groups of one owner select the same shard. Sharing a shard across
+owners is allowed. Source paths, SHA-256, shard status and counts are
+recorded. Warnings include a count and the first affected path. Tensor keys
+and original mappings are discarded. Completeness covers the indexed
+filenames only. It does not validate tensor structure or payloads.
+
+For rollback, keep the original v2 config. Remove the nested source tables
+before reverting to version 2. Regenerate to replace the evidence. Existing
+v2 arbitrary metadata cannot opt into the new reads.

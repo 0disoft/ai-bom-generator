@@ -28,6 +28,22 @@ mapping constraints that must stay true as the exporter matures.
   Artifact evidence uses deterministic indexed property names such as
   `ai-bom:dependency:artifact:0:hash` and the matching optional `:locator`.
 
+## Standard fields in v0.11.0
+
+- Map declared model `version`, `description` and `publisher` to component
+  fields. Map `task`, `architecture_family` and `model_architecture` to
+  `modelCard.modelParameters`. Keep the local card as a project-relative
+  `model-card` external reference. No card contents are read.
+- Emit a PyPI PURL only for a package with a valid name and public version
+  whose registry explicitly points to `https://pypi.org/simple` (optional
+  trailing slash). Omit it for direct URLs, private or unspecified indexes,
+  local versions and unversioned requirements.
+- Keep SHA-256/384/512 distribution hashes on their corresponding HTTPS
+  external references. Skip promotion of ambiguous, credentialed, redacted
+  or query-bearing locations and conflicting digests. Preserve all original
+  indexed evidence under the configured redaction policy. No distribution
+  hash is assigned to the entire library.
+
 ## Required Fixtures
 
 - Complete model project.

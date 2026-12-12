@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bundle composition provenance and preview",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "evidence_id", "sources", "links", "shared", "summary", "exit_code"],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$"},
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "properties": {
+    "schema_version": {"const": "ai-bom-composition/v1"},
+    "exit_code": {"enum": [0, 10]},
+    "evidence_id": {"$ref": "#/$defs/digest"},
+    "sources": {
+      "type": "array", "minItems": 2, "maxItems": 32,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "evidence_id", "nodes", "replaced"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "evidence_id": {"$ref": "#/$defs/digest"},
+          "replaced": {"type": "boolean"},
+          "nodes": {"type": "object", "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/id"}}
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["from", "type", "to"], "additionalProperties": false,
+        "properties": {"from": {"$ref": "#/$defs/id"}, "to": {"$ref": "#/$defs/id"}, "type": {"type": "string"}}
+      }
+    },
+    "comparison": {
+      "type": "object", "required": ["previous", "current", "status", "counts", "changes"],
+      "additionalProperties": false,
+      "properties": {
+        "previous": {"$ref": "#/$defs/digest"}, "current": {"$ref": "#/$defs/digest"},
+        "status": {"enum": ["changed", "unchanged"]},
+        "counts": {"type": "object"}, "changes": {"type": "array"}
+      }
+    },
+    "shared": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+    "summary": {"type": "object", "required": ["evidence_id", "exports", "policy", "exit_code"]}
+  }
+}

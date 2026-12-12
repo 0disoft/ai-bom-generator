@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "lineage-v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "exit_code",
+        "status",
+        "evidence_id",
+        "root",
+        "direction",
+        "nodes",
+        "relationships",
+        "unlinked_components"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "enum": [
+            "ai-bom-lineage/v1"
+          ]
+        },
+        "exit_code": {
+          "enum": [
+            0
+          ]
+        },
+        "status": {
+          "enum": [
+            "ok"
+          ]
+        },
+        "evidence_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "root": {
+          "type": "object",
+          "required": [
+            "id",
+            "kind",
+            "revision_id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "revision_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "direction": {
+          "enum": [
+            "forward"
+          ]
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "revision_id",
+              "distance",
+              "path",
+              "scope"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "revision_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "distance": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "path": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                },
+                "minItems": 2
+              },
+              "scope": {
+                "enum": [
+                  "direct",
+                  "indirect"
+                ]
+              }
+            }
+          }
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "from",
+              "to",
+              "type",
+              "evidence_id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "type": {
+                "enum": [
+                  "derived-from",
+                  "contains",
+                  "trained-on",
+                  "evaluated-with",
+                  "depends-on",
+                  "generated-by"
+                ]
+              },
+              "evidence_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "unlinked_components": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "exit_code",
+        "status",
+        "error",
+        "role"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "enum": [
+            "ai-bom-lineage/v1"
+          ]
+        },
+        "exit_code": {
+          "enum": [
+            20
+          ]
+        },
+        "status": {
+          "enum": [
+            "failed"
+          ]
+        },
+        "error": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

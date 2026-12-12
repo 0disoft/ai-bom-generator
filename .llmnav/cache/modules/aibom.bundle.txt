@@ -1,0 +1,8 @@
+llmnav-catalog/1 repository=ai-bom-generator catalog=aibom.bundle
+Read semantic cards before opening source. Resolve current paths and signatures with llmnav query or show.
+
+@aibom.bundle.store
+role Publish and verify portable evidence bundles with scoped exports, relative paths and a committed manifest.
+owns bundle contracts, evidence identity checks, portable publication and verification
+excludes model collection, command option precedence
+invariant Every exported subject must agree with the canonical artifact observations before publication and review.

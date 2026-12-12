@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI-BOM export mapping inspection",
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "status": {
+      "enum": [
+        "preserved",
+        "transformed",
+        "unsupported",
+        "missing",
+        "mismatch"
+      ]
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node",
+        "field",
+        "evidence_id",
+        "target",
+        "status"
+      ],
+      "properties": {
+        "node": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/digest"
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "status",
+        "exit_code",
+        "evidence_id",
+        "exports"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "ai-bom-mapping/v1"
+        },
+        "status": {
+          "const": "inspected"
+        },
+        "exit_code": {
+          "const": 0
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/digest"
+        },
+        "exports": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 96,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "subject",
+              "format",
+              "counts",
+              "fields"
+            ],
+            "properties": {
+              "subject": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "format": {
+                "enum": [
+                  "cyclonedx-json-1.7",
+                  "spdx-ai",
+                  "spdx-json-3.0.1"
+                ]
+              },
+              "counts": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "#/$defs/status"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/field"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "status",
+        "exit_code",
+        "error",
+        "role"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "ai-bom-mapping/v1"
+        },
+        "status": {
+          "const": "failed"
+        },
+        "exit_code": {
+          "const": 20
+        },
+        "error": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

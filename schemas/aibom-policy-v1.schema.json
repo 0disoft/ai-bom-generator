@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "policy-v1",
+  "type": "object",
+  "required": [
+    "rules"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1"
+      ]
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "subject",
+              "require"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "subject": {
+                "enum": [
+                  "model"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "require": {
+                "enum": [
+                  "model.name",
+                  "model.version",
+                  "model.license_declared",
+                  "model.model_type",
+                  "model.base_model",
+                  "model.library_name",
+                  "model.pipeline_tag",
+                  "model.architectures"
+                ]
+              },
+              "origin": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "declared",
+                    "parsed",
+                    "observed"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "subject",
+              "require",
+              "relationship"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "subject": {
+                "enum": [
+                  "model"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "require": {
+                "enum": [
+                  "dataset.license_declared",
+                  "dataset.version",
+                  "dataset.name"
+                ]
+              },
+              "relationship": {
+                "enum": [
+                  "trained-on",
+                  "evaluated-with",
+                  "contains"
+                ]
+              },
+              "origin": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "declared",
+                    "parsed",
+                    "observed"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "subject",
+              "require",
+              "relationship"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "subject": {
+                "enum": [
+                  "model"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "require": {
+                "enum": [
+                  "artifact.sha256"
+                ]
+              },
+              "relationship": {
+                "enum": [
+                  "contains"
+                ]
+              },
+              "origin": {
+                "enum": [
+                  [
+                    "observed"
+                  ]
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "subject",
+              "require",
+              "relationship"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "subject": {
+                "enum": [
+                  "model"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "require": {
+                "enum": [
+                  "model.unchanged"
+                ]
+              },
+              "relationship": {
+                "enum": [
+                  "derived-from"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 100
+    }
+  }
+}

@@ -64,12 +64,34 @@ class ErrorReportTests(unittest.TestCase):
             work = Path(temp)
             error_report = work / "error.json"
 
-            code = main(["generate", str(work), "--error-report", str(error_report)])
+            project = work / "model"
+            project.mkdir()
+            code = main(["generate", str(project), "--error-report", str(error_report)])
 
             self.assertEqual(code, ExitCode.INVALID_INPUT)
             payload = _read_json(error_report)
             validate_with_schema(payload, ERROR_SCHEMA, "AI-BOM error report v1")
             self.assertEqual(payload["error"]["code"], "INVALID_INPUT")
+
+    def test_invalid_destinations_preserve_existing_files_even_on_parse_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            project = work / "model"
+            project.mkdir()
+            protected = project / "input"
+            previous = work / "previous"
+            protected.write_bytes(b"model")
+            previous.write_bytes(b"previous")
+            for args in (
+                ["--error-report", str(protected)],
+                ["--output", str(previous), f"--error-report={previous}"],
+                ["--output", str(protected), "--warning-report", str(work / "warnings"),
+                 "--error-report", str(previous)],
+            ):
+                with self.subTest(args=args), redirect_stderr(io.StringIO()):
+                    self.assertEqual(main(["generate", str(project), *args]), ExitCode.INVALID_INPUT)
+                    self.assertEqual(protected.read_bytes(), b"model")
+                    self.assertEqual(previous.read_bytes(), b"previous")
 
     def test_error_report_always_applies_strict_secret_redaction(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

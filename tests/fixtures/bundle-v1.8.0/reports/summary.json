@@ -1,0 +1,37 @@
+{
+  "artifact_count": 1,
+  "coverage": {
+    "status": "not-assessed"
+  },
+  "evidence_id": "1b955ef2ccad9ca7f2441b875481c5631d6d559ebf19e79c5a2d363f92eb3625",
+  "exit_code": 0,
+  "exports": [
+    {
+      "format": "cyclonedx-json-1.7",
+      "path": "exports/root/bom.cdx.json",
+      "subject": "root"
+    },
+    {
+      "format": "spdx-ai",
+      "path": "exports/root/bom.spdx-ai.json",
+      "subject": "root"
+    },
+    {
+      "format": "spdx-json-3.0.1",
+      "path": "exports/root/bom.spdx.json",
+      "subject": "root"
+    }
+  ],
+  "generation": "success",
+  "limitations": [
+    "Exports are projections. Consult the graph for typed claims and relationships."
+  ],
+  "matched_warning_ids": [],
+  "policy": {
+    "decision": "allowed",
+    "matched": []
+  },
+  "schema_version": "3",
+  "tool": "ai-bom-generator 1.8.0",
+  "warning_count": 0
+}

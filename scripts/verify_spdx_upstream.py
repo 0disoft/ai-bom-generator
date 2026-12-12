@@ -36,9 +36,17 @@ def consume(path: Path) -> None:
             obj = objects.obj_by_id[identifier]
         if not isinstance(obj, getattr(model, item["type"])):
             raise RuntimeError(f"Consumer lost element type: {item['type']}")
-        for field in ("name", "comment", "software_packageVersion"):
+        for field in ("name", "comment", "software_packageVersion", "ai_limitation",
+                      "ai_informationAboutTraining", "ai_informationAboutApplication"):
             if field in item and getattr(obj, field) != item[field]:
                 raise RuntimeError(f"Consumer changed evidence field: {field}")
+        if "ai_domain" in item and set(obj.ai_domain) != set(item["ai_domain"]):
+            raise RuntimeError("Consumer lost the declared AI domain")
+        if "externalIdentifier" in item:
+            if {entry.identifier for entry in obj.externalIdentifier} != {
+                entry["identifier"] for entry in item["externalIdentifier"]
+            }:
+                raise RuntimeError("Consumer lost package identifiers")
         if item["type"] == "Relationship":
             if obj.from_.spdxId != item["from"]:
                 raise RuntimeError("Consumer did not resolve relationship source")
@@ -108,6 +116,16 @@ def main() -> None:
             shutil.copytree(ROOT / "tests/fixtures" / project, compatible_project)
             config_path = compatible_project / "aibom.toml"
             original = config_path.read_text(encoding="utf-8") if config_path.exists() else 'schema_version = "1"\n'
+            if name == "complete":
+                original = original.replace("[model]", '[model]\ndomain="vision"\nlimitation="Synthetic only"'
+                                            '\ninformation_about_training="Example"\ninformation_about_application="Example"')
+                original += '\n[[dependencies]]\npath="uv.lock"\n'
+                original += '\n[metadata]\nconfig_json=true\n'
+                (compatible_project / "config.json").write_text('{"model_type":"example"}', encoding="utf-8")
+                (compatible_project / "uv.lock").write_text(
+                    '[[package]]\nname="sample"\nversion="1.0"\nsource={registry="https://pypi.org/simple"}\n',
+                    encoding="utf-8",
+                )
             config_path.write_text(original + '\n[spdx]\ncreator_name = "Synthetic producer"\n'
                                    'creator_type = "Organization"\ncreated = "2026-01-01T00:00:00Z"\n', encoding="utf-8")
             compatible = work / f"{name}-compatible.json"
@@ -118,7 +136,26 @@ def main() -> None:
                 raise RuntimeError(f"Compatible CLI fixture failed: {name}: {code}")
             validate(compatible, expected=True)
             consume(compatible)
+            bundle = work / f"{name}-bundle"
+            code = cli_main(["generate", str(compatible_project), "--format", "spdx-json-3.0.1",
+                             "--bundle", str(bundle)])
+            if code != 0:
+                raise RuntimeError(f"Bundle generation failed: {name}: {code}")
+            projection = bundle / "exports/root/bom.spdx.json"
+            validate(projection, expected=True)
+            consume(projection)
             broken_document = json.loads(compatible.read_text(encoding="utf-8"))
+            if name == "complete":
+                model = next(item for item in broken_document["@graph"] if item["type"] == "ai_AIPackage")
+                claims = json.loads(model["comment"])["aiBom:modelEvidence"]
+                if not any(c["value"] == "example" and c["source"]["path"] == "config.json" for c in claims):
+                    raise RuntimeError("Missing model metadata provenance")
+                invalid = copy.deepcopy(broken_document)
+                package = next(item for item in invalid["@graph"] if "externalIdentifier" in item)
+                package["externalIdentifier"][0].pop("identifier")
+                invalid_identifier = work / "complete-compatible-missing-identifier.json"
+                invalid_identifier.write_text(json.dumps(invalid), encoding="utf-8")
+                validate(invalid_identifier, expected=False, diagnostic="identifier")
             next(item for item in broken_document["@graph"] if item["type"] == "CreationInfo").pop("createdBy")
             invalid_creator = work / f"{name}-compatible-missing-creator.json"
             invalid_creator.write_text(json.dumps(broken_document), encoding="utf-8")

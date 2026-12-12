@@ -7,3 +7,4 @@
 {"query":"map normalized evidence to a schema-validated CycloneDX JSON 1.7 ML-BOM","expected":["aibom.export.cyclonedx"]}
 {"query":"emit a partial SPDX 3.0.1 AI Profile preview without fabricating unavailable fields","expected":["aibom.export.spdx-ai"]}
 {"query":"reject symlink inputs, parent traversal, and generated outputs inside the target model directory","expected":["aibom.security.path-policy"]}
+{"query":"verify a portable bundle manifest v3 and evidence ID against scoped exports","expected":["aibom.bundle.store"]}

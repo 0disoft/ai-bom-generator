@@ -1,0 +1,68 @@
+{
+  "evidence_id": "1b955ef2ccad9ca7f2441b875481c5631d6d559ebf19e79c5a2d363f92eb3625",
+  "files": [
+    {
+      "path": "evidence/graph.json",
+      "role": "graph",
+      "sha256": "50fdfc81c2e76c98345effe567b86e056e50ec7cf5c40e8dd8eff077aa563340",
+      "size_bytes": 1264
+    },
+    {
+      "path": "evidence/claims.json",
+      "role": "claims",
+      "sha256": "66de737504eef57f9e034c310f8f69b3192abbfcf4a36ab8f42e728de620b0f0",
+      "size_bytes": 5931
+    },
+    {
+      "path": "evidence/observations.json",
+      "role": "observations",
+      "sha256": "4e5b904e742b75b56dc8aed772fddc4ed79dcea08d300a676dbcf6b7140fe07e",
+      "size_bytes": 1547
+    },
+    {
+      "path": "reports/summary.json",
+      "role": "summary",
+      "sha256": "b171b6de8adbf6e7d1179de4a3d1af402adaed1b7b80a2e9087a3e7257660c8f",
+      "size_bytes": 855
+    },
+    {
+      "path": "reports/warnings.json",
+      "role": "warning_report",
+      "sha256": "6a59f790dffa570532a42ae79129f13227e544cf076b6a28726d21f933d8d956",
+      "size_bytes": 68
+    },
+    {
+      "path": "reports/identities.json",
+      "role": "identities",
+      "sha256": "e6360a31c0505311d56c5a3481b6ae61ef48045040ccdac501c2acca7d2d28e0",
+      "size_bytes": 4429
+    },
+    {
+      "format": "cyclonedx-json-1.7",
+      "path": "exports/root/bom.cdx.json",
+      "role": "bom",
+      "sha256": "5525278bd94ded451492b529854305f45b0c5b20b8eeea1c53bc4db2817b1082",
+      "size_bytes": 4463,
+      "subject": "root"
+    },
+    {
+      "format": "spdx-ai",
+      "path": "exports/root/bom.spdx-ai.json",
+      "role": "bom",
+      "sha256": "d49e5b605d11919dee57f7a8c5c9dd507fac6aae4a24cad6bbe2750749a692c4",
+      "size_bytes": 7145,
+      "subject": "root"
+    },
+    {
+      "format": "spdx-json-3.0.1",
+      "path": "exports/root/bom.spdx.json",
+      "role": "bom",
+      "sha256": "22efe9f9ff1a71d6c263759f63feb54dda99c690257baa6b10f21a8a4d37b616",
+      "size_bytes": 6418,
+      "subject": "root"
+    }
+  ],
+  "generation_id": "18d26d0d49a2485cb6211a2fb9c515bd",
+  "schema_version": "ai-bom-output-manifest/v3",
+  "status": "committed"
+}

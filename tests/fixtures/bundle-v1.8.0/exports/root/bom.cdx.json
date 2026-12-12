@@ -1,0 +1,180 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "bom-ref": "artifact:518e9c3e28e5ecf337d8815d0ea2bf8c895497cb997b118f604b983088addf44",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "553588b37a7125d6ad9bfbbbb9f46b56f771f92f44320b0e7ff3f6a34d76138d"
+        }
+      ],
+      "name": "models/model.safetensors",
+      "properties": [
+        {
+          "name": "ai-bom:selected-by",
+          "value": "models/model.safetensors"
+        },
+        {
+          "name": "ai-bom:size",
+          "value": "22"
+        }
+      ],
+      "type": "file"
+    },
+    {
+      "bom-ref": "dataset:91fb6fb0170b91eeea7f7073395e091edfcb25661e3c36fdb5c231fba9dc3bbe",
+      "name": "example-dataset",
+      "properties": [
+        {
+          "name": "ai-bom:license_declared",
+          "value": "NOASSERTION"
+        },
+        {
+          "name": "ai-bom:name",
+          "value": "example-dataset"
+        },
+        {
+          "name": "ai-bom:uri",
+          "value": "https://example.invalid/datasets/example"
+        },
+        {
+          "name": "ai-bom:version",
+          "value": "2026-07"
+        }
+      ],
+      "type": "data"
+    },
+    {
+      "bom-ref": "dependency-package:0407ada044750b0f9be0f1c8bcd88877d2b51f4ea4416877444506d08dfaf3dc",
+      "name": "example-package",
+      "properties": [
+        {
+          "name": "ai-bom:dependency:lockfile-format",
+          "value": "requirements"
+        },
+        {
+          "name": "ai-bom:dependency:requirement",
+          "value": "example-package==0.0.1"
+        },
+        {
+          "name": "ai-bom:dependency:source-path",
+          "value": "requirements.lock"
+        },
+        {
+          "name": "ai-bom:dependency:source-type",
+          "value": "requirement"
+        }
+      ],
+      "type": "library",
+      "version": "0.0.1"
+    },
+    {
+      "bom-ref": "dependency:229e0ffd37eb1736321035d2abd9bbd522f3ea33c81375ef24f674fb4254b1f6",
+      "name": "pip",
+      "properties": [
+        {
+          "name": "ai-bom:path",
+          "value": "requirements.lock"
+        },
+        {
+          "name": "ai-bom:type",
+          "value": "pip"
+        }
+      ],
+      "type": "data"
+    },
+    {
+      "bom-ref": "eval:8fa9b5366f8a28f929a24529a726cf47c9d5e76188a4cbf99c21589a0c6c5e52",
+      "name": "smoke-eval",
+      "properties": [
+        {
+          "name": "ai-bom:artifact",
+          "value": "evals/result.json"
+        },
+        {
+          "name": "ai-bom:name",
+          "value": "smoke-eval"
+        },
+        {
+          "name": "ai-bom:path",
+          "value": "evals/result.json"
+        }
+      ],
+      "type": "data"
+    },
+    {
+      "bom-ref": "prompt:d02f4a1a953a289f11da76a76ef1b31aedc7df074f8fe3014cd77e843382fa91",
+      "name": "system-prompt",
+      "properties": [
+        {
+          "name": "ai-bom:include_content",
+          "value": "False"
+        },
+        {
+          "name": "ai-bom:name",
+          "value": "system-prompt"
+        },
+        {
+          "name": "ai-bom:path",
+          "value": "prompts/system.txt"
+        }
+      ],
+      "type": "data"
+    },
+    {
+      "bom-ref": "training:74cc59a6c16497ef8bd5c678ab4bd6def41c66d6d8c470bab958372b634af150",
+      "name": "train.py",
+      "properties": [
+        {
+          "name": "ai-bom:path",
+          "value": "train.py"
+        }
+      ],
+      "type": "data"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "model:root:1b955ef2ccad9ca7f2441b875481c5631d6d559ebf19e79c5a2d363f92eb3625",
+      "externalReferences": [
+        {
+          "comment": "Relative to the model project root.",
+          "type": "model-card",
+          "url": "MODEL_CARD.md"
+        }
+      ],
+      "name": "example-model",
+      "properties": [
+        {
+          "name": "ai-bom:completeness-status",
+          "value": "complete"
+        },
+        {
+          "name": "ai-bom:model:license_declared",
+          "value": "NOASSERTION"
+        },
+        {
+          "name": "ai-bom:model:model_card",
+          "value": "MODEL_CARD.md"
+        },
+        {
+          "name": "ai-bom:model:name",
+          "value": "example-model"
+        },
+        {
+          "name": "ai-bom:model:version",
+          "value": "0.1.0"
+        },
+        {
+          "name": "ai-bom:warning-count",
+          "value": "0"
+        }
+      ],
+      "type": "machine-learning-model",
+      "version": "0.1.0"
+    }
+  },
+  "specVersion": "1.7",
+  "version": 1
+}

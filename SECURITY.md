@@ -6,10 +6,11 @@ AI-BOM Generator provides security fixes for the latest released minor line.
 
 | Version | Supported |
 | --- | --- |
-| 0.8.x | Yes |
-| 0.7.x and earlier | No |
+| 1.9.x | Yes |
+| 1.8.x and earlier | No |
 
-This table is updated when a newer minor line becomes the supported release.
+The table applies on publication of the listed minor line. Until then the
+latest published minor continues to receive security fixes.
 
 ## Reporting a Vulnerability
 

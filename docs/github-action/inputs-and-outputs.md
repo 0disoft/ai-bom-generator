@@ -17,12 +17,23 @@ behavior stay comparable.
 
 ## Inputs
 
+- `report-format`: optional `html`, `markdown` or `junit` in bundle mode. No upload is performed.
+
+- `policy` — optional local TOML rule path in bundle mode, relative to the workspace or absolute.
+- `fail-on-unknown` — default `false`. Set to `true` with a policy to block insufficient evidence.
+
+- `bundle` — defaults to `auto`, a fresh runner directory. Supply a workspace-relative or absolute directory for a portable bundle. Explicit legacy file paths select compatibility mode with auto. Use comma-separated formats and a directory baseline in bundle mode.
+
 The `format` input also accepts `spdx-json-3.0.1`; supply explicit authorship
 and creation time through the caller's `aibom.toml` as described in
 [the SPDX contract](../contracts/spdx-ai.md). The Action adds no new input;
 the timestamp CLI override is available when invoking the CLI directly.
 
 - `model-directory`: required path to the model project directory.
+- `baseline`: optional local BOM of the same format. Relative paths start at
+  GITHUB_WORKSPACE. Keep this file distinct from every generated destination.
+- `fail-on-change`: comma-separated policies from the CLI diff contract.
+  Requires a baseline. A match returns 10 after generation.
 - `config`: optional config path. Empty means the action omits `--config`, so
   the CLI may discover `<model-directory>/aibom.toml`.
 - `format`: selected exporter. The Action wrapper must mirror the CLI's accepted
@@ -47,6 +58,15 @@ The wrapper never uploads automatically or changes CLI semantics.
 
 ## Outputs
 
+- `report-path`: absolute runner-local review file when requested, including for blocked releases.
+
+- `evidence-policy-status` — optional rule decision of allowed, unknown, blocked or failed.
+
+- `bundle-path` — verified directory, suitable for uploading as one artifact.
+- `evidence-id` — canonical graph, claims and observations digest.
+- `bom-paths` — JSON list with subject, format and absolute path per export.
+- `policy-decision` — generation warning decision, separate from baseline comparison.
+
 - `bom-path`
 - `warning-report-path`
 - `summary-path`
@@ -60,6 +80,8 @@ The wrapper never uploads automatically or changes CLI semantics.
 - `completeness-status`: JSON summary evidence completeness status, such as
   `complete`, `partial`, or `empty`.
 - `format`
+- `comparison-status`: unchanged, changed, blocked or failed when comparing.
+- `change-count`: total changes on a completed comparison.
 - `exit-code`
 
 The wrapper writes GitHub outputs with the multiline `GITHUB_OUTPUT` form so
@@ -70,6 +92,10 @@ and summary files from the same run.
 Failure-derived outputs are published only when the error report has
 `schema_version` `ai-bom-error-report/v1`, status `failed`, and an `exit_code`
 matching the CLI process status.
+Use dedicated output paths outside the model tree. The wrapper validates all
+five destinations before cleanup. Unsafe paths stop generation with exit code
+20 and only `exit-code` is published. After validation, existing output files
+are removed even if generation subsequently fails.
 If any requested stale output cannot be removed before invocation, the wrapper
 returns exit code 70 without invoking the CLI or accepting that stale file as
 current-run evidence.

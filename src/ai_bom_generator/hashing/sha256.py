@@ -2,11 +2,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
-import os
 from pathlib import Path
 
 from ai_bom_generator.errors import CollectorError
-from ai_bom_generator.security.file_io import open_binary_nofollow
+from ai_bom_generator.security.file_io import StableFileStat, open_binary_nofollow, snapshot_stat as _snapshot_stat
 
 
 @dataclass(frozen=True)
@@ -14,6 +13,7 @@ class FileHashSnapshot:
     size: int
     digest: str
     digest_algorithm: str = "sha256"
+    identity: StableFileStat | None = None
 
 
 def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
@@ -28,11 +28,9 @@ def sha256_file_snapshot(path: Path, chunk_size: int = 1024 * 1024) -> FileHashS
     try:
         with open_binary_nofollow(path) as handle:
             before = _snapshot_stat(handle.fileno())
-            while True:
-                chunk = handle.read(chunk_size)
-                if not chunk:
-                    break
-                digest.update(chunk)
+            buffer = memoryview(bytearray(chunk_size))
+            while count := handle.readinto(buffer):
+                digest.update(buffer[:count])
             after = _snapshot_stat(handle.fileno())
     except OSError as exc:
         raise CollectorError(f"Failed to hash artifact {path}: {exc}", "hash") from exc
@@ -41,24 +39,4 @@ def sha256_file_snapshot(path: Path, chunk_size: int = 1024 * 1024) -> FileHashS
             f"Artifact changed while hashing and cannot be represented as a stable snapshot: {path}",
             "hash",
         )
-    return FileHashSnapshot(size=after.size, digest=digest.hexdigest())
-
-
-@dataclass(frozen=True)
-class _StableFileStat:
-    device: int
-    inode: int
-    size: int
-    modified_ns: int
-    changed_ns: int
-
-
-def _snapshot_stat(file_descriptor: int) -> _StableFileStat:
-    stat = os.fstat(file_descriptor)
-    return _StableFileStat(
-        device=stat.st_dev,
-        inode=stat.st_ino,
-        size=stat.st_size,
-        modified_ns=stat.st_mtime_ns,
-        changed_ns=stat.st_ctime_ns,
-    )
+    return FileHashSnapshot(size=after.size, digest=digest.hexdigest(), identity=after)

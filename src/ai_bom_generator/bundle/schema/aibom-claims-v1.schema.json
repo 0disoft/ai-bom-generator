@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "claims-v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "claims"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1"
+      ]
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "subject",
+          "field",
+          "value",
+          "value_type",
+          "source",
+          "origin",
+          "status",
+          "evidence_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "subject": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "field": {
+            "type": "string"
+          },
+          "value": {},
+          "value_type": {
+            "enum": [
+              "integer",
+              "number",
+              "boolean",
+              "string",
+              "array",
+              "object"
+            ]
+          },
+          "source": {
+            "type": "object"
+          },
+          "origin": {
+            "enum": [
+              "declared",
+              "observed",
+              "parsed",
+              "imported",
+              "assessed"
+            ]
+          },
+          "status": {
+            "enum": [
+              "reported",
+              "unknown",
+              "conflict",
+              "unavailable",
+              "redacted"
+            ]
+          },
+          "evidence_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  }
+}

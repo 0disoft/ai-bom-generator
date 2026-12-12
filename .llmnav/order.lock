@@ -6,3 +6,4 @@ aibom.evidence.pipeline
 aibom.export.cyclonedx
 aibom.export.spdx-ai
 aibom.security.path-policy
+aibom.bundle.store

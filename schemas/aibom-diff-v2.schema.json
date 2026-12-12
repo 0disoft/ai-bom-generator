@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "diff-v2",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "status",
+    "format",
+    "previous",
+    "current",
+    "exit_code",
+    "counts",
+    "changes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "ai-bom-diff/v2"
+      ]
+    },
+    "status": {
+      "enum": [
+        "unchanged",
+        "changed",
+        "blocked"
+      ]
+    },
+    "format": {
+      "enum": [
+        "evidence-graph/v1"
+      ]
+    },
+    "previous": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "current": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "exit_code": {
+      "enum": [
+        0,
+        10
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "added",
+        "removed",
+        "updated",
+        "changed",
+        "lost"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "added": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "updated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "changed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lost": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

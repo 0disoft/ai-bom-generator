@@ -19,6 +19,21 @@ from packaging.utils import canonicalize_name
 
 
 REQUIRED_WHEEL_FILES = {
+    "ai_bom_generator/config/schema/aibom-config-v2.schema.json",
+    "ai_bom_generator/config/schema/aibom-config-v2.1.schema.json",
+    "ai_bom_generator/bundle/schema/aibom-mapping-v1.schema.json",
+    "ai_bom_generator/bundle/schema/aibom-coverage-v1.schema.json",
+    "ai_bom_generator/bundle/schema/aibom-compose-plan-v1.schema.json",
+    "ai_bom_generator/bundle/schema/aibom-composition-v1.schema.json",
+    "ai_bom_generator/bundle/schema/aibom-review-v1.schema.json",
+    "ai_bom_generator/bundle/schema/aibom-check-v3.schema.json",
+    "ai_bom_generator/bundle/schema/aibom-policy-v1.schema.json",
+    "ai_bom_generator/bundle/schema/aibom-policy-v2.schema.json",
+    "ai_bom_generator/bundle/schema/aibom-policy-report-v2.schema.json",
+    "ai_bom_generator/bundle/schema/aibom-diff-detailed-v2.schema.json",
+    "ai_bom_generator/bundle/schema/aibom-review-v2.schema.json",
+    "ai_bom_generator/bundle/schema/aibom-output-manifest-v3.schema.json",
+    "ai_bom_generator/bundle/schema/aibom-evidence-graph-v1.schema.json",
     "ai_bom_generator/collectors/dependency_parsers/poetry_lock.py",
     "ai_bom_generator/collectors/dependency_parsers/pipenv_lock.py",
     "ai_bom_generator/config/schema/aibom-config-v1.schema.json",
@@ -56,6 +71,7 @@ ENTRY_POINT_NAME = "ai-bom"
 ENTRY_POINT_TARGET = "ai_bom_generator.cli:main"
 REQUIRED_RUNTIME_REQUIREMENTS = {
     "packaging": "<27,>=24",
+    "referencing": "<1,>=0.35",
     "pyyaml": "<7,>=6.0.3",
 }
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,6 +98,12 @@ def main(argv: list[str] | None = None) -> int:
     wheel = wheels[0]
     with zipfile.ZipFile(wheel) as archive:
         names = set(archive.namelist())
+        packaged = {Path(name).name: name for name in names if "/schema/aibom-" in name and name.endswith(".schema.json")}
+        public = {path.name: path for path in (ROOT / "schemas").glob("aibom-*.schema.json")}
+        if packaged.keys() != public.keys() or any(
+                archive.read(packaged[name]) != path.read_bytes() for name, path in public.items()):
+            print("Wheel schemas differ from public contracts", file=sys.stderr)
+            return 1
         missing = sorted(REQUIRED_WHEEL_FILES - names)
         if missing:
             print(f"wheel {wheel.name} is missing required files: {', '.join(missing)}", file=sys.stderr)
@@ -198,6 +220,7 @@ def _verify_installed_entry_point(wheel: Path) -> int:
         metadata_check = subprocess.run(
             [
                 str(python),
+                "-I",
                 "-c",
                 "import importlib.metadata; print(importlib.metadata.version('ai-bom-generator'))",
             ],
@@ -267,7 +290,47 @@ def _verify_installed_entry_point(wheel: Path) -> int:
             print(smoke.stderr, file=sys.stderr)
             print("installed ai-bom console script smoke failed", file=sys.stderr)
             return smoke.returncode
-        for path in (out / "bom.cdx.json", out / "warnings.json", out / "summary.json"):
+        bundle = str(out / "model.aibom")
+        policy = out / "policy.toml"
+        policy.write_text('[[rules]]\nsubject="model"\nrequire="model.name"\n', encoding="utf-8")
+        rules = out / "rules-v2.toml"
+        rules.write_text('schema_version="2"\n[[rules]]\nid="name"\nsubject="model"\nrequire="model.name"\n', encoding="utf-8")
+        cache = str(out / "cache")
+        extra = out / "extra"
+        extra.mkdir()
+        (extra / "aibom.toml").write_text('schema_version="2"\n[[models]]\nid="extra"\nname="Extra"\n', encoding="utf-8")
+        plan = out / "release.toml"
+        plan.write_text('schema_version="1"\n[[sources]]\nid="base"\npath="model.aibom"\n'
+                        '[[sources]]\nid="extra"\npath="extra.aibom"\n', encoding="utf-8")
+        second, merged = str(out / "extra.aibom"), str(out / "merged.aibom")
+        for args in (["generate", str(ROOT / "tests/fixtures/complete-project"), "--bundle", bundle, "--cache-dir", cache],
+                     ["init", str(extra), "--v2", "--model-id", "embedding"],
+                     ["init", str(extra), "--v2", "--multi-model"],
+                     ["check", str(extra), "--explain", "--json"],
+                     ["generate", str(extra), "--bundle", second],
+                     ["compose", "--plan", str(plan), "--dry-run"],
+                     ["compose", bundle, second, "--output", merged, "--link", "extra:derived-from:root"],
+                     ["verify", str(ROOT / "tests/fixtures/bundle-v1.8.0")],
+                     ["verify", bundle, "--recollect", "--model-directory", str(ROOT / "tests/fixtures/complete-project"),
+                      "--config", str(ROOT / "tests/fixtures/complete-project/aibom.toml"), "--json"],
+                     ["attest", bundle, "--output", str(out / "statement.json")],
+                     ["verify", bundle, "--statement", str(out / "statement.json"), "--json"],
+                     ["inspect", bundle, "--mapping", "--json"],
+                     ["report", merged, "--output", str(out / "release.html")],
+                     ["verify", merged], ["coverage", merged, "--by-subject", "--json"],
+                     ["lineage", bundle, "--subject", "root"], ["impact", bundle, "--changed", "weights"],
+                     ["review", bundle, "--policy", str(rules), "--baseline", bundle, "--detailed", "--impact", "--explain", "--json"],
+                     ["policy", bundle, "--policy", str(policy), "--fail-on-unknown"],
+                     ["review", bundle, "--policy", str(policy), "--baseline", bundle, "--detailed", "--json"],
+                     ["diff", bundle, bundle, "--detailed", "--fail-on-change", "any"],
+                     ["verify", bundle], ["diff", bundle, bundle, "--fail-on-change", "any"],
+                     ["verify", str(out / "summary.json.manifest.json")],
+                     ["diff", str(out / "bom.cdx.json"), str(out / "bom.cdx.json"), "--fail-on-change", "any"]):
+            review = subprocess.run([str(console), *args], text=True, capture_output=True, env=env)
+            if review.returncode:
+                print("installed review failed", review.stderr, file=sys.stderr)
+                return 1
+        for path in (out / "bom.cdx.json", out / "warnings.json", out / "summary.json", out / "release.html"):
             if not path.is_file() or path.stat().st_size == 0:
                 print(f"installed ai-bom smoke did not create non-empty output: {path}", file=sys.stderr)
                 return 1

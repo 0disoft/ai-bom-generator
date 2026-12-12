@@ -1,0 +1,50 @@
+{
+  "components": [
+    {
+      "id": "weights",
+      "kind": "artifacts",
+      "revision_id": "9ffd1a3323b384f9f29b7ac27dfea41340db012f89030404d6b782770fa28955"
+    },
+    {
+      "id": "dependencies-0",
+      "kind": "dependencies",
+      "revision_id": "e6f74aefd7290ac4642ef1995e3d832aac916913ea8fbdca0443487c132db5ef"
+    },
+    {
+      "id": "datasets-0",
+      "kind": "datasets",
+      "revision_id": "88ce6041be6af46f92e35294e9f22c96610e14c7d4b03f7d859902e535f5ddc9"
+    },
+    {
+      "id": "training-0",
+      "kind": "training",
+      "revision_id": "5242b50aaa46142867cceaba85a4f3a575e104ac69e55ef7c6b5c3dff11c9287"
+    },
+    {
+      "id": "evals-0",
+      "kind": "evals",
+      "revision_id": "358fe892d8d89bba7f2b38cd3c74ee8770e7ca457b3c815084175fd78d3489cf"
+    },
+    {
+      "id": "prompts-0",
+      "kind": "prompts",
+      "revision_id": "aaa1b5942a78d7707606772f4eb129e3676e66b8053b01f5a9437806210d9e0b"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "root",
+      "to": "weights",
+      "type": "contains"
+    }
+  ],
+  "schema_version": "1",
+  "source": "collected",
+  "subjects": [
+    {
+      "id": "root",
+      "kind": "models",
+      "revision_id": "6ee4b03c3e031732abd3d00a14568c2856047b85ee79cc82b39548d4fa3f6164"
+    }
+  ]
+}

@@ -1,0 +1,292 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI-BOM explained check v3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "exit_code",
+    "config",
+    "format",
+    "artifact_count",
+    "estimated_hash_bytes",
+    "artifacts_hashed",
+    "bom_validated",
+    "dependency_file_count",
+    "dependency_package_count",
+    "reference_counts",
+    "warning_count",
+    "warnings_by_code",
+    "warnings",
+    "subjects",
+    "relationship_count",
+    "policy",
+    "explanation"
+  ],
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "ai-bom-check/v3"
+      ]
+    },
+    "status": {
+      "enum": [
+        "ready",
+        "ready-with-warnings",
+        "failed"
+      ]
+    },
+    "exit_code": {
+      "enum": [
+        0,
+        10
+      ]
+    },
+    "config": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "format": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifact_count": {
+      "$ref": "#/$defs/count"
+    },
+    "estimated_hash_bytes": {
+      "$ref": "#/$defs/count"
+    },
+    "artifacts_hashed": {
+      "const": false
+    },
+    "bom_validated": {
+      "const": false
+    },
+    "dependency_file_count": {
+      "$ref": "#/$defs/count"
+    },
+    "dependency_package_count": {
+      "$ref": "#/$defs/count"
+    },
+    "reference_counts": {
+      "type": "object",
+      "required": [
+        "model",
+        "datasets",
+        "prompts",
+        "evals",
+        "training",
+        "git"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/count"
+      }
+    },
+    "warning_count": {
+      "$ref": "#/$defs/count"
+    },
+    "warnings_by_code": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Z0-9_]+$"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/warning"
+      }
+    },
+    "subjects": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      }
+    },
+    "relationship_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "policy": {
+      "type": "object",
+      "required": [
+        "decision",
+        "matched"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "enum": [
+            "allowed",
+            "blocked",
+            "not-assessed"
+          ]
+        },
+        "matched": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "explanation": {
+      "type": "object",
+      "required": [
+        "models",
+        "unlinked_references",
+        "overlapping_patterns"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "artifact_count",
+              "estimated_hash_bytes"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "artifact_count": {
+                "$ref": "#/$defs/count"
+              },
+              "estimated_hash_bytes": {
+                "$ref": "#/$defs/count"
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "unlinked_references": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "overlapping_patterns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "matches"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "matches": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "group",
+                    "pattern"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "group": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "pattern": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "minItems": 2
+              }
+            }
+          },
+          "minItems": 0
+        }
+      }
+    }
+  },
+  "$defs": {
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "warning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "object_kind",
+        "object_id",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_]+$"
+        },
+        "severity": {
+          "enum": [
+            "warning",
+            "error"
+          ]
+        },
+        "object_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "object_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "remediation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "field": {
+              "type": "string",
+              "minLength": 1
+            },
+            "collector": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}
