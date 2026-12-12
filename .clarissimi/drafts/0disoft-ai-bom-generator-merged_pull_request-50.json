@@ -1,19 +1,33 @@
 {
-  "affectedArea": "deps: bump the github-actions group across 1 directory with 5 updates",
+  "affectedArea": "GitHub Actions workflows and composite action",
+  "approvalSnapshot": {
+    "contentSha256": "8164d415ed682904e0026d78fb28fbe39ef1167f4fe16b47549d72f277f5ca69",
+    "recordedAt": "2026-12-12T16:53:40.461Z"
+  },
   "claimEvidenceLinks": [
     {
       "evidenceRefIndexes": [
-        0
+        0,
+        3,
+        4,
+        5,
+        6,
+        7
       ],
       "field": "evidenceSummary",
-      "text": "Drafted maintenance recognition for deps: bump the github-actions group across 1 directory with 5 updates from pull_request PR-50."
+      "text": "PR #50 proposed new pins for setup-python, setup-uv, CodeQL and PyPI publishing. The merge retained CodeQL 4.39.6."
     },
     {
       "evidenceRefIndexes": [
-        0
+        0,
+        3,
+        4,
+        5,
+        6,
+        7
       ],
       "field": "publicRecognitionText",
-      "text": "Reduced maintenance work around deps: bump the github-actions group across 1 directory with 5 updates."
+      "text": "Proposed GitHub Actions updates for Python and uv setup, CodeQL analysis and PyPI publishing."
     }
   ],
   "confidence": 0.64,
@@ -68,10 +82,10 @@
       "title": "Merge commit d55a6196f3bb"
     }
   ],
-  "evidenceSummary": "Drafted maintenance recognition for deps: bump the github-actions group across 1 directory with 5 updates from pull_request PR-50.",
-  "impactLevel": "medium",
-  "maintainerApprovalStatus": "draft",
-  "publicRecognitionText": "Reduced maintenance work around deps: bump the github-actions group across 1 directory with 5 updates.",
+  "evidenceSummary": "PR #50 proposed new pins for setup-python, setup-uv, CodeQL and PyPI publishing. The merge retained CodeQL 4.39.6.",
+  "impactLevel": "low",
+  "maintainerApprovalStatus": "approved",
+  "publicRecognitionText": "Proposed GitHub Actions updates for Python and uv setup, CodeQL analysis and PyPI publishing.",
   "schemaVersion": "clarissimi.assessment/v1",
   "source": {
     "event": "merged_pull_request",
