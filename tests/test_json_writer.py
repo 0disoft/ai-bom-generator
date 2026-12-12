@@ -125,6 +125,23 @@ class JsonWriterTests(unittest.TestCase):
                 self.assertEqual(backup.read_bytes(), content)
                 self.assertIn(str(backup), " ".join(caught.exception.__notes__))
 
+    def test_unlock_error_preserves_rollback_diagnostics_and_interrupts(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "bom.json"
+            failure = OSError("Rollback incomplete: backup at old.tmp")
+            with patch.object(json_writer, "_unlock_file", side_effect=OSError("unlock failed")):
+                with self.assertRaisesRegex(OSError, "Rollback incomplete.*old.tmp.*unlock failed") as caught:
+                    with json_writer._output_set_lock([output]):
+                        raise failure
+                self.assertIs(caught.exception.__cause__, failure)
+                with self.assertRaises(KeyboardInterrupt) as interrupted:
+                    with json_writer._output_set_lock([output]):
+                        raise KeyboardInterrupt
+                self.assertIn("unlock failed", " ".join(interrupted.exception.__notes__))
+                with self.assertRaisesRegex(OSError, "unlock failed"):
+                    with json_writer._output_set_lock([output]):
+                        pass
+
     def test_replace_failure_restores_previous_committed_set(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             work = Path(temp)

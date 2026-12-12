@@ -169,7 +169,16 @@ def _output_path_lock(output_path: Path):
             raise OutputSetLockedError(f"Output path is already being committed: {output_path}") from exc
         try:
             yield
-        finally:
+        except BaseException as failure:
+            try:
+                _unlock_file(handle)
+            except OSError as exc:
+                detail = f"Cannot release output lock {lock_path}: {exc}"
+                if isinstance(failure, Exception):
+                    raise OSError(f"{failure}. {detail}") from failure
+                failure.add_note(detail)
+            raise
+        else:
             _unlock_file(handle)
 
 
