@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from typing import Any
+from urllib.parse import unquote_plus
 
 
 _SENSITIVE_KEY_NAMES = {
@@ -26,6 +27,7 @@ _ASSIGNMENT_KEYS = "|".join(
 )
 
 
+_QUERY_FIELD = re.compile(r"[?&]([^?&#=\s]+)=([^&#\s]+)")
 _URI_USERINFO = re.compile(r"(?i)([a-z][a-z0-9+.-]*://)[^/\s:@]*:[^/\s@]+@")
 SECRET_PATTERNS = [
     _URI_USERINFO,
@@ -57,6 +59,8 @@ class Redactor:
             if pattern is _URI_USERINFO and ("://" not in redacted or "@" not in redacted):
                 continue
             redacted = pattern.sub(_mask_match, redacted)
+        if "=" in redacted and ("?" in redacted or "&" in redacted):
+            redacted = _QUERY_FIELD.sub(_mask_query_field, redacted)
         return redacted
 
     def redact_key_value(self, key: str, value: Any) -> Any:
@@ -76,6 +80,12 @@ class Redactor:
         if isinstance(value, dict):
             return {key: self.redact_key_value(str(key), item) for key, item in value.items()}
         return value
+
+
+def _mask_query_field(match: re.Match[str]) -> str:
+    if _is_sensitive_key(unquote_plus(match.group(1))):
+        return match.group(0)[:match.start(2) - match.start()] + "REDACTED"
+    return match.group(0)
 
 
 def _mask_match(match: re.Match[str]) -> str:

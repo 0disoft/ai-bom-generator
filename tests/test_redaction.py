@@ -36,6 +36,19 @@ class RedactionTests(unittest.TestCase):
         public = {"tokenCount": 7, "modelKey": "sample", "tokenizerName": "demo"}
         self.assertEqual(strict.redact_json(public), public)
 
+    def test_query_fields_use_structured_sensitive_key_rules(self) -> None:
+        strict = Redactor("strict")
+        for key in ("hf_token", "serviceAccessToken", "aws_secret_access_key", "hf%5Ftoken"):
+            with self.subTest(key=key):
+                url = f"https://example.invalid/?tokenCount=2&{key}=sample&version=1"
+                expected = url.replace("=sample", "=REDACTED")
+                self.assertEqual(strict.redact_text(url), expected)
+                self.assertEqual(strict.redact_text(expected), expected)
+                self.assertEqual(Redactor("off").redact_text(url), url)
+                self.assertNotIn("sample", str(build_error_report(InvalidInputError(url), strict)))
+        first = "https://example.invalid/?hf_token=sample&modelKey=ok"
+        self.assertEqual(strict.redact_text(first), first.replace("=sample", "=REDACTED"))
+
     def test_sensitive_assignments_in_urls_and_failure_diagnostics(self) -> None:
         strict = Redactor("strict")
         for key in ("client_secret", "refresh_token", "id_token", "private_key",
