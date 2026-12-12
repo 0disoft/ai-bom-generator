@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import errno
+from hashlib import sha256
 import json
 from pathlib import Path
 import tempfile
@@ -125,6 +126,48 @@ class JsonWriterTests(unittest.TestCase):
                 backup, = root.glob(f".{path.name}.*.tmp")
                 self.assertEqual(backup.read_bytes(), content)
                 self.assertIn(str(backup), " ".join(caught.exception.__notes__))
+
+    def test_failed_manifest_withdrawal_keeps_new_set_and_previous_backups(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            bom, warnings, manifest = (root / name for name in ("bom", "warnings", "manifest"))
+            write_json_output_set([("bom", bom, 1), ("warning_report", warnings, 1)], manifest)
+            previous = {path: path.read_bytes() for path in (bom, warnings, manifest)}
+            replace, unlink = json_writer.os.replace, Path.unlink
+
+            def interrupt_after_publish(src: Path, dst: Path) -> None:
+                replace(src, dst)
+                if dst == manifest:
+                    raise KeyboardInterrupt
+
+            def refuse_withdrawal(path: Path, missing_ok: bool = False) -> None:
+                if path == manifest:
+                    raise PermissionError("withdrawal denied")
+                unlink(path, missing_ok=missing_ok)
+
+            with patch.object(json_writer.os, "replace", interrupt_after_publish), patch.object(
+                Path, "unlink", refuse_withdrawal
+            ):
+                with self.assertRaises(KeyboardInterrupt) as caught:
+                    write_json_output_set([("bom", bom, 2), ("warning_report", warnings, 2)], manifest)
+
+            details = " ".join(caught.exception.__notes__)
+            self.assertIn("withdrawal denied", details)
+            current = json.loads(manifest.read_bytes())
+            self.assertEqual(current["status"], "committed")
+            self.assertNotEqual(current["generation_id"], json.loads(previous[manifest])["generation_id"])
+            self.assertEqual(len(current["files"]), 2)
+            entries = {entry["role"]: entry for entry in current["files"]}
+            for role, path in (("bom", bom), ("warning_report", warnings)):
+                data = path.read_bytes()
+                self.assertEqual(json.loads(data), 2)
+                self.assertEqual(entries[role]["path"], path.as_posix())
+                self.assertEqual(entries[role]["size_bytes"], len(data))
+                self.assertEqual(entries[role]["sha256"], sha256(data).hexdigest())
+            for path, content in previous.items():
+                backup, = root.glob(f".{path.name}.*.tmp")
+                self.assertEqual(backup.read_bytes(), content)
+                self.assertIn(str(backup), details)
 
     def test_unlock_error_preserves_rollback_diagnostics_and_interrupts(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
