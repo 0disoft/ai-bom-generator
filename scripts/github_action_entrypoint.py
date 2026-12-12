@@ -74,8 +74,7 @@ def main() -> int:
     env["UV_PROJECT_ENVIRONMENT"] = str(runner_temp / "ai-bom-generator-venv")
     env["UV_CACHE_DIR"] = str(runner_temp / "ai-bom-generator-uv-cache")
     result = subprocess.run(args, cwd=workspace, env=env)
-    _write_outputs(output, warning_report, summary, manifest, error_report, result.returncode)
-    return result.returncode
+    return _write_outputs(output, warning_report, summary, manifest, error_report, result.returncode)
 
 
 def _required_input(name: str) -> str:
@@ -119,7 +118,7 @@ def _write_outputs(
     manifest: Path,
     error_report: Path,
     exit_code: int,
-) -> None:
+) -> int:
     pairs = {
         "bom-path": output.as_posix(),
         "warning-report-path": warning_report.as_posix(),
@@ -133,6 +132,10 @@ def _write_outputs(
         if exit_code in {0, 10}
         else {}
     )
+    if exit_code in (0, 10) and not payload:
+        print("AI-BOM output verification failed: no matching committed report set.", file=sys.stderr)
+        _write_basic_outputs(exit_code=70)
+        return 70
     if payload:
         pairs.update(
             {
@@ -153,6 +156,7 @@ def _write_outputs(
                 }
             )
     _append_github_outputs(pairs)
+    return exit_code
 
 
 def _read_verified_error_report(path: Path, exit_code: int) -> dict[str, object]:
