@@ -32,7 +32,7 @@ def document_metadata(table: dict, created_override: str | None = None) -> Docum
         # Reject offsets outside the ISO timezone range even if datetime normalizes them.
         if not created.endswith("Z") and (int(created[-5:-3]) > 23 or int(created[-2:]) > 59):
             raise ValueError("invalid offset")
-        normalized = parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        normalized = parsed.astimezone(timezone.utc).isoformat(timespec="seconds").removesuffix("+00:00") + "Z"
     except (ValueError, OverflowError) as exc:
         raise InvalidInputError("Document creation timestamp is not a valid calendar date and timezone.", "config") from exc
     return DocumentMetadata(normalized, name.strip(), kind)

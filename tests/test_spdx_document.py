@@ -17,6 +17,12 @@ class DocumentMetadataTests(unittest.TestCase):
         self.assertEqual(document_metadata(table, "2026-02-01T00:00:00Z").created, "2026-02-01T00:00:00Z")
         self.assertEqual(document_metadata(table).creator_name, "Example")
 
+    def test_utc_normalization_keeps_year_at_four_digits(self):
+        table = {"creator_name": "Example", "creator_type": "Person", "created": "0999-01-02T00:00:00Z"}
+        self.assertEqual(document_metadata(table).created, "0999-01-02T00:00:00Z")
+        rollover = document_metadata(table, "1000-01-01T00:00:00+01:00")
+        self.assertEqual(rollover.created, "0999-12-31T23:00:00Z")
+
     def test_no_inferred_authorship_or_clock(self):
         for table in ({}, {"creator_name": "Example"}, {"creator_name": " ", "creator_type": "Person"}):
             with self.assertRaises(InvalidInputError):
