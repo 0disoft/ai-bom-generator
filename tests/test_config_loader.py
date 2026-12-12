@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 
@@ -10,6 +11,17 @@ from ai_bom_generator.security import PathPolicy
 
 
 class ConfigLoaderTests(unittest.TestCase):
+    def test_toml_integer_conversion_is_an_invalid_config(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            config = root / "aibom.toml"
+            config.write_text("version=" + "1" * 641, encoding="utf-8")
+            previous = sys.get_int_max_str_digits()
+            self.addCleanup(sys.set_int_max_str_digits, previous)
+            sys.set_int_max_str_digits(640)
+            with self.assertRaisesRegex(InvalidInputError, "Invalid TOML config"):
+                load_config(config, PathPolicy(root))
+
     def test_config_over_read_budget_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

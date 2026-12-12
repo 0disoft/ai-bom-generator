@@ -35,7 +35,7 @@ def parse_uv_lock(
 ) -> DependencyParseResult:
     try:
         document = tomllib.loads(payload.decode("utf-8"))
-    except (UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
+    except ValueError as exc:
         raise DependencyParseError("uv.lock is not valid UTF-8 TOML") from exc
 
     raw_packages = document.get("package")

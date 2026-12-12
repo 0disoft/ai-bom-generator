@@ -80,11 +80,12 @@ def load_config(config_path: Path | None, policy: PathPolicy) -> LoadedConfig:
                     f"Config exceeds the {MAX_CONFIG_BYTES} byte read limit: {config_path}",
                     "config",
                 )
-            data = tomllib.loads(payload.decode("utf-8"))
-    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
-        raise InvalidInputError(f"Invalid TOML config at {config_path}: {exc}", "config") from exc
     except OSError as exc:
         raise InvalidInputError(f"Cannot read config at {config_path}: {exc}", "config") from exc
+    try:
+        data = tomllib.loads(payload.decode("utf-8"))
+    except ValueError as exc:
+        raise InvalidInputError(f"Invalid TOML config at {config_path}: {exc}", "config") from exc
 
     if not isinstance(data, dict):
         raise InvalidInputError("Config root must be a table.", "config")

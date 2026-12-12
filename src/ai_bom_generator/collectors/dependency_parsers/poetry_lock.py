@@ -37,7 +37,7 @@ def parse_poetry_lock(
 ) -> DependencyParseResult:
     try:
         document = tomllib.loads(payload.decode("utf-8"))
-    except (UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
+    except ValueError as exc:
         raise DependencyParseError("poetry.lock is not valid UTF-8 TOML") from exc
 
     _validate_lock_version(document.get("metadata"))

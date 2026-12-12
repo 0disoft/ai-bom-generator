@@ -38,6 +38,16 @@ class DependencyInputErrors(unittest.TestCase):
             self.parse("conda-lock", "version: 1\nmetadata: {channels: [], platforms: []}\n"
                        "package: []\ncreated: 2026-02-30\n")
 
+    def test_toml_integer_conversion_is_a_lockfile_error(self):
+        import sys
+
+        previous = sys.get_int_max_str_digits()
+        self.addCleanup(sys.set_int_max_str_digits, previous)
+        sys.set_int_max_str_digits(640)
+        for kind in ("uv", "poetry"):
+            with self.subTest(kind=kind), self.assertRaisesRegex(DependencyParseError, "not valid UTF-8 TOML"):
+                self.parse(kind, "version=" + "1" * 641 + "\npackage=[]")
+
     def test_json_integer_conversion_error_is_a_file_error(self):
         import sys
 
