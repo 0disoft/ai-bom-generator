@@ -26,7 +26,7 @@ _ASSIGNMENT_KEYS = "|".join(
 )
 
 
-_URI_USERINFO = re.compile(r"(?i)([a-z][a-z0-9+.-]*://)[^/\s:@]+:[^/\s@]+@")
+_URI_USERINFO = re.compile(r"(?i)([a-z][a-z0-9+.-]*://)[^/\s:@]*:[^/\s@]+@")
 SECRET_PATTERNS = [
     _URI_USERINFO,
     re.compile(rf"(?i)\b((?:{_ASSIGNMENT_KEYS})=)[^&\s]+"),

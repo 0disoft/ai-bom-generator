@@ -79,6 +79,17 @@ class RedactionTests(unittest.TestCase):
         self.assertNotIn("plain-value", redacted)
         self.assertIn("REDACTED", redacted)
 
+    def test_password_only_uri_userinfo_is_redacted(self) -> None:
+        strict = Redactor("strict")
+        for scheme in ("https", "redis", "git+https"):
+            with self.subTest(scheme=scheme):
+                url = f"{scheme}://:public-example-label@example.invalid/model"
+                self.assertEqual(strict.redact_text(url), f"{scheme}://REDACTEDexample.invalid/model")
+                self.assertNotIn("public-example-label", str(build_error_report(InvalidInputError(url), strict)))
+                self.assertEqual(Redactor("off").redact_text(url), url)
+        public = "https://example.invalid:8443/model@v1"
+        self.assertEqual(strict.redact_text(public), public)
+
     def test_strict_redaction_masks_userinfo_for_hierarchical_uris(self) -> None:
         redactor = Redactor("strict")
 
