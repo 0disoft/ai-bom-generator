@@ -35,7 +35,7 @@ jobs:
       issues: read
     steps:
       - name: Check contributor recognition decision
-        uses: 0disoft/clarissimi@dc9495186fddcf0303f88aab774fc0424995e4e0 # v1.20.0
+        uses: 0disoft/clarissimi@98ab4de80522d7c9d04098fcb6126b5632f2bce0 # v1.27.0
         with:
           mode: gate
           gate-mode: ${{ vars.CLARISSIMI_GATE_MODE || 'advisory' }}
@@ -112,7 +112,7 @@ jobs:
 
       - name: Replay advisory review check
         if: github.event_name == 'workflow_dispatch'
-        uses: 0disoft/clarissimi@dc9495186fddcf0303f88aab774fc0424995e4e0 # v1.20.0
+        uses: 0disoft/clarissimi@98ab4de80522d7c9d04098fcb6126b5632f2bce0 # v1.27.0
         with:
           mode: gate
           gate-mode: advisory
@@ -121,7 +121,7 @@ jobs:
       - name: Preview contributor recognition
         if: github.event_name == 'workflow_dispatch'
         id: preview
-        uses: 0disoft/clarissimi@dc9495186fddcf0303f88aab774fc0424995e4e0 # v1.20.0
+        uses: 0disoft/clarissimi@98ab4de80522d7c9d04098fcb6126b5632f2bce0 # v1.27.0
         with:
           mode: dry-run
           event-path: ${{ runner.temp }}/pr.json
@@ -133,7 +133,7 @@ jobs:
 
       - name: Stage contributor recognition draft
         if: github.event_name == 'push'
-        uses: 0disoft/clarissimi@dc9495186fddcf0303f88aab774fc0424995e4e0 # v1.20.0
+        uses: 0disoft/clarissimi@98ab4de80522d7c9d04098fcb6126b5632f2bce0 # v1.27.0
         with:
           mode: stage-draft
           event-path: ${{ runner.temp }}/pr.json
@@ -158,7 +158,7 @@ jobs:
           persist-credentials: true # Clarissimi publishes a review branch with this scoped token.
 
       - name: Propose approved contributor recognition
-        uses: 0disoft/clarissimi@dc9495186fddcf0303f88aab774fc0424995e4e0 # v1.20.0
+        uses: 0disoft/clarissimi@98ab4de80522d7c9d04098fcb6126b5632f2bce0 # v1.27.0
         with:
           mode: promote-draft
           draft-path: ${{ inputs.draft-path }}
